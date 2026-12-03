@@ -6,13 +6,13 @@
 
 ## Estado actual
 - Spec activo: 001-base-login-roles
-- Última tarea completada: T-006 · Crear el catálogo y la semilla mínima de permisos.
-- Siguiente tarea: T-007 · Aplicar autorización dinámica y verificación cerrada de acciones; no iniciarla hasta que el usuario lo solicite.
+- Última tarea completada: T-007 · Aplicar autorización dinámica y verificación cerrada de acciones.
+- Siguiente tarea: T-008 · Exponer autenticación mediante contrato de Negocio y adaptador Web; no iniciarla hasta que el usuario lo solicite.
 
 ## Specs
 | ID | Nombre | Estado | Tareas |
 |----|--------|--------|--------|
-| 001 | Base, login y roles | en curso | 12 (6 hechas, 6 pendientes) |
+| 001 | Base, login y roles | en curso | 12 (7 hechas, 5 pendientes) |
 | 002 | Gestión de cuentas y permisos | pendiente | — |
 | 003 | Creación y listado de tickets | pendiente | — |
 | 004 | Atención de tickets | pendiente | — |
@@ -21,6 +21,7 @@
 ## Decisiones
 <!-- Respuestas del usuario a preguntas y elecciones de diseño. Una por entrada. -->
 <!-- - AAAA-MM-DD · [spec 001] Pregunta → Decisión. Motivo. -->
+- 2026-12-03 · [T-007] Consulta de permisos efectivos para claims → se autorizó ampliar el alcance con un contrato en Negocio, su implementación de consulta en Datos y los registros DI necesarios, ya que Web no debe acceder al DbContext.
 - 2026-12-03 · [T-006] Exención de auditoría de la semilla → ampliar solo el alcance de arranque para altas/cambios de Permiso, RolPermiso y UsuarioPermiso, nunca borrados, porque la semilla corre sin actor autenticado.
 - 2026-12-03 · [T-006] Cableado y pruebas de la semilla → permitir `Datos/Seeders/PermisoInitializer.cs`, cablear la ejecución en `Program.cs` mediante un contrato de Negocio y aplazar pruebas que requieren EF/SQL a T-012 por la matriz permitida.
 - 2026-12-04 · [T-005] Variables del administrador inicial → `HelpDeskWebIA__AdministradorInicial__NombreCompleto`, `HelpDeskWebIA__AdministradorInicial__Correo` y `HelpDeskWebIA__AdministradorInicial__Contrasena`, para distinguir la configuración de otras aplicaciones.
@@ -100,6 +101,7 @@
 ## Aprendizajes
 <!-- Cosas descubiertas al implementar que conviene recordar: errores, trucos, limitaciones. -->
 <!-- - AAAA-MM-DD · [T-003] Descripción breve. -->
+- 2026-12-03 · [T-007] Las pruebas de autorización y fábrica de claims pasan; `dotnet test HelpDeskWebIA.slnx` pasó (17 pruebas), build sin advertencias y formato. La consulta EF de permisos efectivos queda pendiente de prueba integrada junto con las validaciones de persistencia aplazadas a T-012 por la matriz de referencias permitidas.
 - 2026-12-03 · [T-006] Tras resolverse el bloqueo de Application Control, la prueba enfocada pasó (1/1) y `dotnet ef migrations script --idempotent` generó correctamente el esquema de Identity y permisos; también pasan build sin advertencias y formato.
 - 2026-12-03 · [T-006] La validación inicial de `dotnet ef` y `dotnet test` estuvo bloqueada por Application Control (0x800711C7) al cargar ensamblados locales; reintentadas después del cambio de configuración, ambas operaciones pasaron.
 - 2026-12-03 · [T-004] `dotnet-ef` requiere `Microsoft.EntityFrameworkCore.Design` tanto en Datos como en el proyecto de inicio Web; el script idempotente verifica el esquema sin conexión real a SQL Server.

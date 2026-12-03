@@ -76,16 +76,16 @@ Generado: 2026-12-02 · Total: 12 tareas
   - [x] ~~Las pruebas compatibles de catálogo pasan; las pruebas de CA-17 y CA-20 que requieren EF/SQL quedan para T-012.~~
 
 ## T-007 · Aplicar autorización dinámica y verificación cerrada de acciones
-- Estado: [ ] pendiente
+- Estado: [x] hecha
 - Cubre: RF-8, RF-9, CA-15, CA-16, CA-18, CA-19, RNF-1, RNF-6
 - Depende de: T-006
-- Archivos: `src\HelpDeskWebIA.Web\Security\TienePermisoAttribute.cs` (crear), `src\HelpDeskWebIA.Web\Security\PermisoRequirement.cs` (crear), `src\HelpDeskWebIA.Web\Security\PermisoHandler.cs` (crear), `src\HelpDeskWebIA.Web\Security\PermisoPolicyProvider.cs` (crear), `src\HelpDeskWebIA.Web\Security\VerificadorEndpoints.cs` (crear), `src\HelpDeskWebIA.Web\Program.cs` (actualizar)
-- Descripción: Implementar autorización dinámica con requirement, handler y proveedor de políticas; cargar permisos efectivos de roles y usuario como claims `permiso` al iniciar sesión y configurar la revalidación de SecurityStamp según las reglas. Configurar FallbackPolicy y una verificación compartida que detecte al inicio acciones MVC sin `[TienePermiso]` o `[AllowAnonymous]` permitido.
+- Archivos: `src\HelpDeskWebIA.Web\Security\TienePermisoAttribute.cs` (crear), `src\HelpDeskWebIA.Web\Security\PermisoRequirement.cs` (crear), `src\HelpDeskWebIA.Web\Security\PermisoHandler.cs` (crear), `src\HelpDeskWebIA.Web\Security\PermisoPolicyProvider.cs` (crear), `src\HelpDeskWebIA.Web\Security\VerificadorEndpoints.cs` (crear), `src\HelpDeskWebIA.Web\Security\UsuarioClaimsPrincipalFactory.cs` (crear), `src\HelpDeskWebIA.Negocio\Interfaces\Services\IPermisosEfectivosProvider.cs` (crear), `src\HelpDeskWebIA.Datos\Repositories\PermisosEfectivosProvider.cs` (crear), `src\HelpDeskWebIA.Datos\DependencyInjection.cs` (actualizar), `src\HelpDeskWebIA.Web\DependencyInjection.cs` (actualizar), `src\HelpDeskWebIA.Web\Program.cs` y `src\HelpDeskWebIA.Web\appsettings.json` (actualizar), `tests\HelpDeskWebIA.Web.Tests\Security\AutorizacionPermisosTests.cs` (crear)
+- Descripción: Implementar autorización dinámica con requirement, handler y proveedor de políticas; consultar permisos efectivos de roles y usuario mediante un contrato de Negocio implementado en Datos y cargarlos en claims `permiso` al crear/renovar la cookie. Configurar la revalidación de SecurityStamp según las reglas, FallbackPolicy y una verificación compartida que detecte al inicio acciones MVC sin `[TienePermiso]` o `[AllowAnonymous]` permitido.
 - Hecho cuando:
-  - [ ] La autorización deniega una acción cuando falta el permiso y no consulta permisos en cada petición.
-  - [ ] Las cookies llevan Inicio.Ver y Sesion.Cerrar para los tres roles y observan la política de revalidación definida en `docs/rules.md`.
-  - [ ] La FallbackPolicy exige autenticación y la verificación rechaza acciones sin atributo o con uso de `[AllowAnonymous]` no permitido.
-  - [ ] Tests de CA-15, CA-16, CA-18 y CA-19 pasan.
+  - [x] ~~La autorización deniega una acción cuando falta el permiso y no consulta permisos en cada petición.~~
+  - [x] ~~Las cookies llevan Inicio.Ver y Sesion.Cerrar para los tres roles y observan la política de revalidación definida en `docs/rules.md`.~~
+  - [x] ~~La FallbackPolicy exige autenticación y la verificación rechaza acciones sin atributo o con uso de `[AllowAnonymous]` no permitido.~~
+  - [x] ~~Tests de CA-15, CA-16, CA-18 y CA-19 pasan.~~
 
 ## T-008 · Exponer autenticación mediante contrato de Negocio y adaptador Web
 - Estado: [ ] pendiente
