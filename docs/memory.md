@@ -6,13 +6,13 @@
 
 ## Estado actual
 - Spec activo: 001-base-login-roles
-- Última tarea completada: T-010 · Crear la página inicial y las vistas de acceso.
-- Siguiente tarea pendiente: T-011 · Validar permisos de endpoints al arrancar y en pruebas web. No iniciar hasta que el usuario lo solicite.
+- Última tarea completada: T-011 · Validar permisos de endpoints al arrancar y en pruebas web.
+- Siguiente tarea pendiente: T-012 · Completar pruebas de cuentas y verificar la definición de hecho. No iniciar hasta que el usuario lo solicite.
 
 ## Specs
 | ID | Nombre | Estado | Tareas |
 |----|--------|--------|--------|
-| 001 | Base, login y roles | en curso | 12 (10 hechas, 2 pendientes) |
+| 001 | Base, login y roles | en curso | 12 (11 hechas, 1 pendiente) |
 | 002 | Gestión de cuentas y permisos | pendiente | — |
 | 003 | Creación y listado de tickets | pendiente | — |
 | 004 | Atención de tickets | pendiente | — |
@@ -108,6 +108,7 @@
 ## Aprendizajes
 <!-- Cosas descubiertas al implementar que conviene recordar: errores, trucos, limitaciones. -->
 <!-- - AAAA-MM-DD · [T-003] Descripción breve. -->
+- 2026-12-03 · [T-011] La comprobación de autorización ya se ejecutaba antes de la inicialización de la aplicación en `Program.cs`; las referencias existentes del proyecto de pruebas bastaron para descubrir las acciones MVC reales sin agregar paquetes. La suite completa pasa (43), el build y `dotnet format --verify-no-changes` pasan.
 - 2026-12-03 · [T-010] Los destinos de login deben validarse como locales tanto al mostrar como al procesar el formulario; las pruebas cubren rutas locales y externas, error genérico, antifalsificación, logout y permiso de Home. Build sin advertencias, suite completa pasa (41) y `dotnet format --verify-no-changes` pasa.
 - 2026-12-03 · [T-009] La asignación de rol Identity actualiza el usuario y el borrado compensatorio se procesa como borrado lógico; ambos requieren el alcance público explícito. Las pruebas verifican registro, rol, activación, errores y rollback dentro de ese alcance; la prueba integrada de persistencia del interceptor queda para T-012 por la matriz de referencias.
 - 2026-12-03 · [T-009] Tests focalizados pasan (16), build sin advertencias, suite completa pasa (33) y `dotnet format --verify-no-changes` pasa.

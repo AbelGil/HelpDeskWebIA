@@ -129,16 +129,16 @@ Generado: 2026-12-02 · Total: 12 tareas
   - [x] ~~Tests de CA-11 y CA-14 pasan.~~
 
 ## T-011 · Validar permisos de endpoints al arrancar y en pruebas web
-- Estado: [ ] pendiente
+- Estado: [x] hecha
 - Cubre: RF-9, CA-18, CA-19, RNF-8
 - Depende de: T-007, T-009, T-010
-- Archivos: `src\HelpDeskWebIA.Web\Program.cs` (actualizar), `tests\HelpDeskWebIA.Web.Tests\Security\EndpointsPermisosTests.cs` (crear), `tests\HelpDeskWebIA.Web.Tests\HelpDeskWebIA.Web.Tests.csproj` (actualizar)
+- Archivos: `src\HelpDeskWebIA.Web\Program.cs` (verificar el uso compartido del verificador al arrancar), `tests\HelpDeskWebIA.Web.Tests\Security\EndpointsPermisosTests.cs` (crear), `tests\HelpDeskWebIA.Web.Tests\HelpDeskWebIA.Web.Tests.csproj` (solo actualizar si las referencias existentes no bastan)
 - Descripción: Ejecutar al arranque la misma clase verificadora usada en la prueba de reflexión de todos los controladores y acciones MVC. Asegurar que acciones sin atributo y `[AllowAnonymous]` fuera del allowlist fallen con mensajes que identifiquen la acción, y cubrir el comportamiento de denegación de accesos no autorizados.
 - Hecho cuando:
-  - [ ] La aplicación no completa el arranque si encuentra una acción MVC sin autorización explícita.
-  - [ ] La prueba web examina todos los controladores y usa la misma clase de verificación del arranque.
-  - [ ] Los casos inválidos identifican las acciones faltantes o anónimas no permitidas.
-  - [ ] Tests de CA-18 y CA-19 pasan.
+  - [x] ~~La aplicación no completa el arranque si encuentra una acción MVC sin autorización explícita.~~
+  - [x] ~~La prueba web examina todos los controladores y usa la misma clase de verificación del arranque.~~
+  - [x] ~~Los casos inválidos identifican las acciones faltantes o anónimas no permitidas.~~
+  - [x] ~~Tests de CA-18 y CA-19 pasan.~~
 
 ## T-012 · Completar pruebas de cuentas y verificar la definición de hecho
 - Estado: [ ] pendiente
