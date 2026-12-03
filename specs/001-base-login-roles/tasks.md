@@ -3,16 +3,16 @@
 Generado: 2026-12-02 · Total: 12 tareas
 
 ## T-001 · Crear la solución y los proyectos por capas
-- Estado: [ ] pendiente
+- Estado: [x] hecha
 - Cubre: RF-1, CA-1, RNF-1, RNF-8
 - Depende de: ninguna
-- Archivos: `HelpDeskWebIA.slnx` (crear), `src\HelpDeskWebIA.Web\HelpDeskWebIA.Web.csproj` (crear), `src\HelpDeskWebIA.Negocio\HelpDeskWebIA.Negocio.csproj` (crear), `src\HelpDeskWebIA.Datos\HelpDeskWebIA.Datos.csproj` (crear), `src\HelpDeskWebIA.Entidades\HelpDeskWebIA.Entidades.csproj` (crear), `tests\HelpDeskWebIA.Negocio.Tests\HelpDeskWebIA.Negocio.Tests.csproj` (crear), `tests\HelpDeskWebIA.Web.Tests\HelpDeskWebIA.Web.Tests.csproj` (crear), `Directory.Build.props` (crear o actualizar)
-- Descripción: Crear los seis proyectos indicados por `docs/rules.md`, con referencias exclusivamente según la matriz de capas aprobada. Configurar nullable y advertencias como errores en todos los proyectos, agregar solo paquetes permitidos en sus proyectos autorizados y dejar la solución compilable.
+- Archivos: `HelpDeskWebIA.slnx` (actualizar), `src\HelpDeskWebIA.Web\HelpDeskWebIA.Web.csproj` (migrar y actualizar), `src\HelpDeskWebIA.Negocio\HelpDeskWebIA.Negocio.csproj` (crear), `src\HelpDeskWebIA.Datos\HelpDeskWebIA.Datos.csproj` (crear), `src\HelpDeskWebIA.Entidades\HelpDeskWebIA.Entidades.csproj` (crear), `tests\HelpDeskWebIA.Negocio.Tests\HelpDeskWebIA.Negocio.Tests.csproj` (crear), `tests\HelpDeskWebIA.Web.Tests\HelpDeskWebIA.Web.Tests.csproj` (crear), `tests\HelpDeskWebIA.Web.Tests\Architecture\SolutionArchitectureTests.cs` (crear), `Directory.Build.props` (crear), fuentes y contenido existentes del proyecto MVC (migrar sin cambios funcionales)
+- Descripción: Crear los seis proyectos indicados por `docs/rules.md`, migrando el proyecto MVC existente a Web y conservando sus fuentes. Configurar referencias exclusivamente según la matriz aprobada, nullable y advertencias como errores, agregar solo paquetes permitidos y comprobar la estructura con una prueba de arquitectura.
 - Hecho cuando:
-  - [ ] Los seis proyectos aparecen en `HelpDeskWebIA.slnx` y las referencias respetan `docs/rules.md`.
-  - [ ] No se agregan paquetes fuera de la lista permitida ni en proyectos no autorizados.
-  - [ ] El build de la solución pasa sin errores ni advertencias nuevas.
-  - [ ] Tests de CA-1 pasan.
+  - [x] ~~Los seis proyectos aparecen en `HelpDeskWebIA.slnx` y las referencias respetan `docs/rules.md`.~~
+  - [x] ~~No se agregan paquetes fuera de la lista permitida ni en proyectos no autorizados.~~
+  - [x] ~~El build de la solución pasa sin errores ni advertencias nuevas.~~
+  - [x] ~~Tests de CA-1 pasan.~~
 
 ## T-002 · Definir las entidades de Identity y el contexto de datos
 - Estado: [ ] pendiente

@@ -1,3 +1,12 @@
 <Solution>
-  <Project Path="HelpDeskWebIA/HelpDeskWebIA.csproj" />
+  <Folder Name="/src/">
+    <Project Path="src/HelpDeskWebIA.Datos/HelpDeskWebIA.Datos.csproj" />
+    <Project Path="src/HelpDeskWebIA.Entidades/HelpDeskWebIA.Entidades.csproj" />
+    <Project Path="src/HelpDeskWebIA.Negocio/HelpDeskWebIA.Negocio.csproj" />
+    <Project Path="src/HelpDeskWebIA.Web/HelpDeskWebIA.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/HelpDeskWebIA.Negocio.Tests/HelpDeskWebIA.Negocio.Tests.csproj" />
+    <Project Path="tests/HelpDeskWebIA.Web.Tests/HelpDeskWebIA.Web.Tests.csproj" />
+  </Folder>
 </Solution>

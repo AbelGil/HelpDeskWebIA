@@ -1,6 +1,6 @@
 # Spec 001: Base de la aplicación, login y roles
 
-- Estado: planificado
+- Estado: en curso
 - Depende de: ninguno
 
 ## 1. Objetivo

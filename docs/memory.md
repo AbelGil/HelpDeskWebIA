@@ -6,13 +6,13 @@
 
 ## Estado actual
 - Spec activo: 001-base-login-roles
-- Última tarea completada: plan de tareas del spec 001 generado.
-- Siguiente paso: implementar T-001 de `specs/001-base-login-roles/tasks.md` con `sdd-implement`.
+- Última tarea completada: T-001 · Crear la solución y los proyectos por capas.
+- Siguiente paso: implementar T-002 de `specs/001-base-login-roles/tasks.md` con `sdd-implement` cuando el usuario lo solicite.
 
 ## Specs
 | ID | Nombre | Estado | Tareas |
 |----|--------|--------|--------|
-| 001 | Base, login y roles | planificado | 12 |
+| 001 | Base, login y roles | en curso | 12 (1 hecha, 11 pendientes) |
 | 002 | Gestión de cuentas y permisos | pendiente | — |
 | 003 | Creación y listado de tickets | pendiente | — |
 | 004 | Atención de tickets | pendiente | — |
@@ -21,6 +21,8 @@
 ## Decisiones
 <!-- Respuestas del usuario a preguntas y elecciones de diseño. Una por entrada. -->
 <!-- - AAAA-MM-DD · [spec 001] Pregunta → Decisión. Motivo. -->
+- 2026-12-02 · [T-001] Prueba de CA-1 → añadir una prueba de arquitectura que compruebe los proyectos de la solución y sus referencias permitidas.
+- 2026-12-02 · [T-001] Proyecto MVC existente → migrarlo al nuevo proyecto `src/HelpDeskWebIA.Web` conservando su código y retirar la ruta antigua de la solución.
 - 2026-12-02 · [spec 001] Página de inicio → mostrar una bienvenida sencilla con el nombre del usuario autenticado.
 - 2026-12-02 · [spec 001] Redirección tras login → volver al destino local solicitado; sin destino, ir a la página de inicio.
 - 2026-12-02 · [spec 001] Registro exitoso → iniciar sesión automáticamente al solicitante.
@@ -86,6 +88,7 @@
 ## Aprendizajes
 <!-- Cosas descubiertas al implementar que conviene recordar: errores, trucos, limitaciones. -->
 <!-- - AAAA-MM-DD · [T-003] Descripción breve. -->
+- 2026-12-02 · [T-001] La plantilla xUnit del SDK instalado genera xUnit v2 y Coverlet; se fijó explícitamente `xunit.v3` 3.2.2 y se mantuvieron solo los paquetes aprobados.
 
 ## Pendientes y dudas abiertas
 <!-- Preguntas que quedaron sin resolver o deuda técnica detectada. -->
