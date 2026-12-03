@@ -6,13 +6,13 @@
 
 ## Estado actual
 - Spec activo: 001-base-login-roles
-- Última tarea completada: T-001 · Crear la solución y los proyectos por capas.
-- Siguiente paso: implementar T-002 de `specs/001-base-login-roles/tasks.md` con `sdd-implement` cuando el usuario lo solicite.
+- Última tarea completada: T-002 · Definir las entidades de Identity y el contexto de datos.
+- Siguiente paso: implementar T-003 de `specs/001-base-login-roles/tasks.md` cuando el usuario lo solicite.
 
 ## Specs
 | ID | Nombre | Estado | Tareas |
 |----|--------|--------|--------|
-| 001 | Base, login y roles | en curso | 12 (1 hecha, 11 pendientes) |
+| 001 | Base, login y roles | en curso | 12 (2 hechas, 10 pendientes) |
 | 002 | Gestión de cuentas y permisos | pendiente | — |
 | 003 | Creación y listado de tickets | pendiente | — |
 | 004 | Atención de tickets | pendiente | — |
@@ -21,6 +21,8 @@
 ## Decisiones
 <!-- Respuestas del usuario a preguntas y elecciones de diseño. Una por entrada. -->
 <!-- - AAAA-MM-DD · [spec 001] Pregunta → Decisión. Motivo. -->
+- 2026-12-02 · [T-002] Prueba de entidades → agregar una prueba puntual en Negocio.Tests para verificar herencia de Identity y propiedades requeridas.
+- 2026-12-02 · [T-002] Pruebas de CA-2 → comprobar compilación y modelo de entidades en esta tarea; posponer pruebas de esquema/migración hasta T-004, cuando se configura EF Core/SQL Server.
 - 2026-12-02 · [T-001] Prueba de CA-1 → añadir una prueba de arquitectura que compruebe los proyectos de la solución y sus referencias permitidas.
 - 2026-12-02 · [T-001] Proyecto MVC existente → migrarlo al nuevo proyecto `src/HelpDeskWebIA.Web` conservando su código y retirar la ruta antigua de la solución.
 - 2026-12-02 · [spec 001] Página de inicio → mostrar una bienvenida sencilla con el nombre del usuario autenticado.
@@ -88,6 +90,7 @@
 ## Aprendizajes
 <!-- Cosas descubiertas al implementar que conviene recordar: errores, trucos, limitaciones. -->
 <!-- - AAAA-MM-DD · [T-003] Descripción breve. -->
+- 2026-12-02 · [T-002] El paquete aprobado `Ulid` expone `System.Ulid`; EF Core SQL Server 10.0.0 resolvía SqlClient 6.1.1 y Pkcs vulnerable, por lo que los paquetes Microsoft aprobados quedaron en el parche 10.0.15.
 - 2026-12-02 · [T-001] La plantilla xUnit del SDK instalado genera xUnit v2 y Coverlet; se fijó explícitamente `xunit.v3` 3.2.2 y se mantuvieron solo los paquetes aprobados.
 
 ## Pendientes y dudas abiertas

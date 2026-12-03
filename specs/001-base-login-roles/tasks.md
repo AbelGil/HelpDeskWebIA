@@ -15,16 +15,16 @@ Generado: 2026-12-02 · Total: 12 tareas
   - [x] ~~Tests de CA-1 pasan.~~
 
 ## T-002 · Definir las entidades de Identity y el contexto de datos
-- Estado: [ ] pendiente
+- Estado: [x] hecha
 - Cubre: RF-2, CA-2, RNF-1, RNF-3, RNF-4
 - Depende de: T-001
-- Archivos: `src\HelpDeskWebIA.Entidades\Usuario.cs` (crear), `src\HelpDeskWebIA.Entidades\Rol.cs` (crear), `src\HelpDeskWebIA.Entidades\Common\EntidadAuditable.cs` (crear), `src\HelpDeskWebIA.Datos\Context\HelpDeskWebIADbContext.cs` (crear), `src\HelpDeskWebIA.Datos\Configurations\UsuarioConfiguration.cs` (crear), `src\HelpDeskWebIA.Datos\Configurations\RolConfiguration.cs` (crear)
-- Descripción: Modelar `Usuario : IdentityUser<int>` y `Rol : IdentityRole<int>` con UrlId y los campos de auditoría establecidos en las reglas. Configurar el contexto Identity y las conversiones/índices necesarios para UrlId en Datos, sin exponer tipos de EF Core en Entidades o Negocio.
+- Archivos: `src\HelpDeskWebIA.Entidades\Usuario.cs` (crear), `src\HelpDeskWebIA.Entidades\Rol.cs` (crear), `src\HelpDeskWebIA.Entidades\Common\EntidadAuditable.cs` (crear), `src\HelpDeskWebIA.Datos\Context\HelpDeskWebIADbContext.cs` (crear), `src\HelpDeskWebIA.Datos\Configurations\UsuarioConfiguration.cs` (crear), `src\HelpDeskWebIA.Datos\Configurations\RolConfiguration.cs` (crear), `tests\HelpDeskWebIA.Negocio.Tests\Entities\IdentityEntitiesTests.cs` (crear), `src\HelpDeskWebIA.Entidades\HelpDeskWebIA.Entidades.csproj` y `src\HelpDeskWebIA.Datos\HelpDeskWebIA.Datos.csproj` (agregar paquetes aprobados)
+- Descripción: Modelar `Usuario : IdentityUser<int>` y `Rol : IdentityRole<int>` con UrlId y los campos de auditoría establecidos en las reglas. Configurar el contexto Identity y las conversiones/índices necesarios para UrlId en Datos, sin exponer tipos de EF Core en Entidades o Negocio. Verificar por prueba la herencia y las propiedades de las entidades; dejar pruebas de esquema y migración para T-004, cuando se configure EF Core/SQL Server.
 - Hecho cuando:
-  - [ ] Usuario y Rol tienen los campos requeridos, UrlId ULID y auditoría según `docs/rules.md`.
-  - [ ] Las configuraciones mapean UrlId a `CHAR(26)` obligatorio y único.
-  - [ ] El modelo compila y DbContext y configuraciones de EF Core existen solo en Datos.
-  - [ ] Tests de CA-2 pasan.
+  - [x] ~~Usuario y Rol tienen los campos requeridos, UrlId ULID y auditoría según `docs/rules.md`.~~
+  - [x] ~~Las configuraciones mapean UrlId a `CHAR(26)` obligatorio y único.~~
+  - [x] ~~El modelo compila y DbContext y configuraciones de EF Core existen solo en Datos.~~
+  - [x] ~~Las pruebas de modelo verifican herencia de Identity y campos; las pruebas de esquema/migración de CA-2 quedan para T-004.~~
 
 ## T-003 · Implementar la auditoría y el usuario actual
 - Estado: [ ] pendiente
