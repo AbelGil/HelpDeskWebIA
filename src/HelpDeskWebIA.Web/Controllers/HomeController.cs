@@ -1,25 +1,38 @@
-using HelpDeskWebIA.Models;
-using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
+using HelpDeskWebIA.Negocio.Common;
+using HelpDeskWebIA.Negocio.Interfaces.Services;
+using HelpDeskWebIA.Web.Security;
+using HelpDeskWebIA.Web.ViewModels.Home;
+using HelpDeskWebIA.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
-namespace HelpDeskWebIA.Controllers
+namespace HelpDeskWebIA.Web.Controllers;
+
+public sealed class HomeController(IAccountService accountService) : Controller
 {
-    public class HomeController : Controller
+    [TienePermiso(Permisos.Inicio.Ver)]
+    public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
-        public IActionResult Index()
+        string? nombreCompleto = await accountService.GetNombreCompletoActualAsync(cancellationToken);
+        if (nombreCompleto is null)
         {
-            return View();
+            return Challenge();
         }
 
-        public IActionResult Privacy()
-        {
-            return View();
-        }
+        return View(new HomeViewModel { NombreCompleto = nombreCompleto });
+    }
 
-        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
-        {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
-        }
+    [TienePermiso(Permisos.Inicio.Ver)]
+    public IActionResult Privacy()
+    {
+        return View();
+    }
+
+    [AllowAnonymous]
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public IActionResult Error()
+    {
+        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
     }
 }

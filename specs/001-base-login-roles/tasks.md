@@ -115,16 +115,18 @@ Generado: 2026-12-02 · Total: 12 tareas
   - [x] ~~Tests de CA-6, CA-7, CA-8 y CA-12 pasan.~~
 
 ## T-010 · Crear la página inicial y las vistas de acceso
-- Estado: [ ] pendiente
+- Estado: [x] hecha
 - Cubre: RF-5, RF-7, RF-9, CA-11, CA-14, RNF-3, RNF-5
 - Depende de: T-009
-- Archivos: `src\HelpDeskWebIA.Web\Controllers\AccountController.cs` (actualizar con Login y Logout), `src\HelpDeskWebIA.Web\Controllers\HomeController.cs` (crear), `src\HelpDeskWebIA.Web\Views\Home\Index.cshtml` (crear), `src\HelpDeskWebIA.Web\Views\Account\Login.cshtml` (crear), `src\HelpDeskWebIA.Web\Views\Shared\_Layout.cshtml` (crear o actualizar), `src\HelpDeskWebIA.Web\Views\Shared\Error.cshtml` (crear o actualizar)
-- Descripción: Implementar la bienvenida con el nombre completo del usuario, acciones MVC de login/logout y las vistas de login, error y navegación necesaria. Proteger Home con Inicio.Ver y Logout con Sesion.Cerrar; aplicar `[AllowAnonymous]` únicamente a acciones de login, registro y error, y no mostrar entidades ni datos de tickets.
+- Archivos: `src\HelpDeskWebIA.Web\Controllers\AccountController.cs` (actualizar con Login y Logout), `src\HelpDeskWebIA.Web\Controllers\HomeController.cs` (actualizar el controlador MVC existente), `src\HelpDeskWebIA.Web\ViewModels\Account\LoginViewModel.cs` (crear), `src\HelpDeskWebIA.Web\ViewModels\Home\HomeViewModel.cs` (crear), `src\HelpDeskWebIA.Web\Views\Home\Index.cshtml` (actualizar), `src\HelpDeskWebIA.Web\Views\Account\Login.cshtml` (crear), `src\HelpDeskWebIA.Web\Views\Shared\_Layout.cshtml` (actualizar), `src\HelpDeskWebIA.Web\Views\Shared\Error.cshtml` (actualizar), `tests\HelpDeskWebIA.Web.Tests\Security\AccountAccessControllerTests.cs` (crear)
+- Descripción: Implementar la bienvenida con el nombre completo del usuario, acciones MVC de login/logout y las vistas de login, error y navegación necesaria. Proteger Home con Inicio.Ver y Logout con Sesion.Cerrar; aplicar `[AllowAnonymous]` únicamente a acciones de login, registro y error, y no mostrar entidades ni datos de tickets. Login solo redirige a una URL local solicitada; destinos externos caen en Home. Las pruebas web cubren los flujos de autenticación y autorización de Home.
 - Hecho cuando:
-  - [ ] Home muestra el nombre completo al usuario autenticado autorizado, sin datos de tickets.
-  - [ ] Los formularios muestran errores de modelo y errores genéricos de autenticación sin detalles técnicos.
-  - [ ] Home y Logout están protegidos por permiso; las acciones públicas son solo las excepciones autorizadas.
-  - [ ] Tests de CA-11 y CA-14 pasan.
+  - [x] ~~Home muestra el nombre completo al usuario autenticado autorizado, sin datos de tickets.~~
+  - [x] ~~Login válido aplica Post/Redirect/Get y solo vuelve a un destino local; login inválido o bloqueado muestra un mensaje genérico.~~
+  - [x] ~~Logout solo se ejecuta por POST, valida antifalsificación, cierra la sesión y redirige a Login.~~
+  - [x] ~~Home y Logout están protegidos por permiso; las acciones públicas son solo Login, Register y Error.~~
+  - [x] ~~Las vistas de acceso y error están en español y no exponen entidades ni detalles técnicos.~~
+  - [x] ~~Tests de CA-11 y CA-14 pasan.~~
 
 ## T-011 · Validar permisos de endpoints al arrancar y en pruebas web
 - Estado: [ ] pendiente

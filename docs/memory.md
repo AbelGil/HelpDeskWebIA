@@ -6,13 +6,13 @@
 
 ## Estado actual
 - Spec activo: 001-base-login-roles
-- Última tarea completada: T-009 · Implementar el registro público de solicitantes.
-- Siguiente tarea pendiente: T-010 · Crear la página inicial y las vistas de acceso. No iniciar hasta que el usuario lo solicite.
+- Última tarea completada: T-010 · Crear la página inicial y las vistas de acceso.
+- Siguiente tarea pendiente: T-011 · Validar permisos de endpoints al arrancar y en pruebas web. No iniciar hasta que el usuario lo solicite.
 
 ## Specs
 | ID | Nombre | Estado | Tareas |
 |----|--------|--------|--------|
-| 001 | Base, login y roles | en curso | 12 (9 hechas, 3 pendientes) |
+| 001 | Base, login y roles | en curso | 12 (10 hechas, 2 pendientes) |
 | 002 | Gestión de cuentas y permisos | pendiente | — |
 | 003 | Creación y listado de tickets | pendiente | — |
 | 004 | Atención de tickets | pendiente | — |
@@ -21,6 +21,7 @@
 ## Decisiones
 <!-- Respuestas del usuario a preguntas y elecciones de diseño. Una por entrada. -->
 <!-- - AAAA-MM-DD · [spec 001] Pregunta → Decisión. Motivo. -->
+- 2026-12-03 · [T-010] ViewModels y pruebas de acceso → agregar LoginViewModel, HomeViewModel y pruebas MVC de login/logout/Home, ya que el alcance exige validar esos flujos sin exponer entidades ni Identity a los controladores.
 - 2026-12-03 · [T-009] Ampliación del registro → agregar `RegisterAsync` a `IAccountService` y `AccountService`, con pruebas del adaptador, porque el controlador no debe acceder directamente a `UserManager`/`SignInManager`.
 - 2026-12-03 · [T-009] Auditoría del registro → permitir también modificaciones de `Usuario` dentro del alcance explícito de registro público, porque Identity actualiza la cuenta al asignar el rol; no se habilitan guardados anónimos fuera de ese alcance.
 - 2026-12-03 · [T-009] Rollback de registro → permitir borrado lógico de `Usuario` solo dentro de `BeginRegistroPublico`, para limpiar una cuenta incompleta ante fallo o cancelación.
@@ -107,6 +108,7 @@
 ## Aprendizajes
 <!-- Cosas descubiertas al implementar que conviene recordar: errores, trucos, limitaciones. -->
 <!-- - AAAA-MM-DD · [T-003] Descripción breve. -->
+- 2026-12-03 · [T-010] Los destinos de login deben validarse como locales tanto al mostrar como al procesar el formulario; las pruebas cubren rutas locales y externas, error genérico, antifalsificación, logout y permiso de Home. Build sin advertencias, suite completa pasa (41) y `dotnet format --verify-no-changes` pasa.
 - 2026-12-03 · [T-009] La asignación de rol Identity actualiza el usuario y el borrado compensatorio se procesa como borrado lógico; ambos requieren el alcance público explícito. Las pruebas verifican registro, rol, activación, errores y rollback dentro de ese alcance; la prueba integrada de persistencia del interceptor queda para T-012 por la matriz de referencias.
 - 2026-12-03 · [T-009] Tests focalizados pasan (16), build sin advertencias, suite completa pasa (33) y `dotnet format --verify-no-changes` pasa.
 - 2026-12-04 · [T-008] Las APIs de Identity usadas para buscar usuario, iniciar y cerrar sesión no aceptan CancellationToken; el adaptador comprueba cancelación antes y después. Los tests focalizados pasan (8/8), la solución compila sin advertencias, la suite completa pasa (25/25) y `dotnet format --verify-no-changes` pasa.
