@@ -6,14 +6,13 @@
 
 ## Estado actual
 - Spec activo: 001-base-login-roles
-- Última tarea completada: T-005 · Provisionar roles y cuenta administradora inicial.
-- Tarea en curso: T-006 · Crear el catálogo y la semilla mínima de permisos.
-- Siguiente paso: completar validación de T-006; tests y generación/validación del script EF siguen bloqueados por Application Control al cargar ensamblados locales.
+- Última tarea completada: T-006 · Crear el catálogo y la semilla mínima de permisos.
+- Siguiente tarea: T-007 · Aplicar autorización dinámica y verificación cerrada de acciones; no iniciarla hasta que el usuario lo solicite.
 
 ## Specs
 | ID | Nombre | Estado | Tareas |
 |----|--------|--------|--------|
-| 001 | Base, login y roles | en curso | 12 (5 hechas, 7 pendientes) |
+| 001 | Base, login y roles | en curso | 12 (6 hechas, 6 pendientes) |
 | 002 | Gestión de cuentas y permisos | pendiente | — |
 | 003 | Creación y listado de tickets | pendiente | — |
 | 004 | Atención de tickets | pendiente | — |
@@ -101,7 +100,8 @@
 ## Aprendizajes
 <!-- Cosas descubiertas al implementar que conviene recordar: errores, trucos, limitaciones. -->
 <!-- - AAAA-MM-DD · [T-003] Descripción breve. -->
-- 2026-12-03 · [T-006] Application Control (0x800711C7) sigue bloqueando la carga de ensamblados locales en `dotnet ef` y `dotnet test`, incluso con `--no-build`; `dotnet build` y `dotnet format --verify-no-changes` pasan. La migración y el snapshot se actualizaron manualmente y requieren validación con EF. T-006 permanece en curso, sin iniciar T-007.
+- 2026-12-03 · [T-006] Tras resolverse el bloqueo de Application Control, la prueba enfocada pasó (1/1) y `dotnet ef migrations script --idempotent` generó correctamente el esquema de Identity y permisos; también pasan build sin advertencias y formato.
+- 2026-12-03 · [T-006] La validación inicial de `dotnet ef` y `dotnet test` estuvo bloqueada por Application Control (0x800711C7) al cargar ensamblados locales; reintentadas después del cambio de configuración, ambas operaciones pasaron.
 - 2026-12-03 · [T-004] `dotnet-ef` requiere `Microsoft.EntityFrameworkCore.Design` tanto en Datos como en el proyecto de inicio Web; el script idempotente verifica el esquema sin conexión real a SQL Server.
 - 2026-12-03 · [T-003] Un contrato `IAuditable` permite que el mismo interceptor cubra entidades de negocio, Usuario y Rol sin alterar su herencia; las pruebas que requieren proveedor EF/SQL se aplazan a T-012 para respetar las referencias permitidas.
 - 2026-12-02 · [T-002] El paquete aprobado `Ulid` expone `System.Ulid`; EF Core SQL Server 10.0.0 resolvía SqlClient 6.1.1 y Pkcs vulnerable, por lo que los paquetes Microsoft aprobados quedaron en el parche 10.0.15.
