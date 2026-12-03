@@ -52,16 +52,16 @@ Generado: 2026-12-02 · Total: 12 tareas
   - [x] ~~El script de migración generado confirma el esquema; el test automatizado de CA-2 queda para T-012.~~
 
 ## T-005 · Provisionar roles y cuenta administradora inicial
-- Estado: [ ] pendiente
+- Estado: [x] hecha
 - Cubre: RF-3, CA-3, CA-4, CA-5, RNF-6, RNF-7
 - Depende de: T-004
-- Archivos: `src\HelpDeskWebIA.Web\Security\IdentityInitializer.cs` (crear), `src\HelpDeskWebIA.Web\Program.cs` (actualizar), `src\HelpDeskWebIA.Web\appsettings.json` (actualizar)
-- Descripción: Añadir inicialización idempotente para los roles Solicitante, Agente y Administrador y crear el Administrador inicial desde variables de entorno mediante ASP.NET Core Identity. Requerir la configuración solo cuando no exista la cuenta inicial; si el correo está ocupado por una cuenta sin rol Administrador, fallar explícitamente sin elevarla. Una cuenta inicial existente conserva su contraseña y permite retirar las variables después de provisionar.
+- Archivos: `src\HelpDeskWebIA.Web\Security\IdentityInitializer.cs` (crear), `src\HelpDeskWebIA.Web\Program.cs` (actualizar), `src\HelpDeskWebIA.Web\appsettings.json` (actualizar), `tests\HelpDeskWebIA.Web.Tests\Security\IdentityInitializerTests.cs` (crear)
+- Descripción: Añadir inicialización idempotente para los roles Solicitante, Agente y Administrador y crear el Administrador inicial desde variables de entorno mediante ASP.NET Core Identity. Requerir la configuración solo cuando no exista un usuario con rol Administrador; si el correo está ocupado por una cuenta sin ese rol, fallar explícitamente sin elevarla. Una cuenta administradora existente conserva su contraseña y permite retirar las variables después de provisionar.
 - Hecho cuando:
-  - [ ] El primer arranque configurado crea los tres roles y una cuenta Administrador con perfil y correo configurados.
-  - [ ] Los arranques posteriores no duplican cuenta, no sobrescriben contraseña y funcionan sin variables de provisión.
-  - [ ] Configuración faltante/inválida o colisión de correo con cuenta no administradora detiene el arranque con error claro y sin revelar secretos.
-  - [ ] Tests de CA-3, CA-4 y CA-5 pasan.
+  - [x] ~~El primer arranque configurado crea los tres roles y una cuenta Administrador con perfil y correo configurados.~~
+  - [x] ~~Los arranques posteriores no duplican cuenta, no sobrescriben contraseña y funcionan sin variables de provisión.~~
+  - [x] ~~Configuración faltante/inválida o colisión de correo con cuenta no administradora detiene el arranque con error claro y sin revelar secretos.~~
+  - [x] ~~Tests de CA-3, CA-4 y CA-5 pasan.~~
 
 ## T-006 · Crear el catálogo y la semilla mínima de permisos
 - Estado: [ ] pendiente
