@@ -6,13 +6,13 @@
 
 ## Estado actual
 - Spec activo: 001-base-login-roles
-- Última tarea completada: spec 001 redactado en Modo B.
-- Siguiente paso: usar `sdd-plan` con `specs/001-base-login-roles/spec.md`.
+- Última tarea completada: plan de tareas del spec 001 generado.
+- Siguiente paso: implementar T-001 de `specs/001-base-login-roles/tasks.md` con `sdd-implement`.
 
 ## Specs
 | ID | Nombre | Estado | Tareas |
 |----|--------|--------|--------|
-| 001 | Base, login y roles | borrador | 12 estimadas |
+| 001 | Base, login y roles | planificado | 12 |
 | 002 | Gestión de cuentas y permisos | pendiente | — |
 | 003 | Creación y listado de tickets | pendiente | — |
 | 004 | Atención de tickets | pendiente | — |
@@ -24,11 +24,14 @@
 - 2026-12-02 · [spec 001] Página de inicio → mostrar una bienvenida sencilla con el nombre del usuario autenticado.
 - 2026-12-02 · [spec 001] Redirección tras login → volver al destino local solicitado; sin destino, ir a la página de inicio.
 - 2026-12-02 · [spec 001] Registro exitoso → iniciar sesión automáticamente al solicitante.
+- 2026-12-02 · [spec 001] Auditoría de inicialización → CreadoPorId y ModificadoPorId pueden ser nulos únicamente en escrituras automáticas de arranque sin usuario autenticado.
+- 2026-12-02 · [spec 001] Identity en capas → contrato de autenticación en Negocio e implementación adaptadora en Web/Security; Identity y cookies permanecen en Web sin acceso directo desde controladores.
 - 2026-12-02 · [spec 001] Intentos fallidos de inicio → aplicar la configuración predeterminada de bloqueo de ASP.NET Core Identity.
 - 2026-12-02 · [spec 001] Error de inicio de sesión → mostrar un mensaje genérico que no indique si falló el correo o la contraseña.
 - 2026-12-02 · [spec 001] Perfil de administrador inicial → nombre completo, correo electrónico y contraseña.
 - 2026-12-02 · [spec 001] Configuración de administrador inicial → credenciales suministradas mediante variables de entorno y no guardadas en el repositorio.
-- 2026-12-02 · [spec 001] Credenciales de administrador inicial ausentes → la aplicación detiene el arranque con un error claro.
+- 2026-12-02 · [spec 001] Correo de administrador inicial en cuenta existente → detener la provisión si la cuenta no tiene rol Administrador; no elevar automáticamente su privilegio.
+- 2026-12-02 · [spec 001] Credenciales de administrador inicial ausentes → se requieren solo mientras no exista la cuenta administradora inicial; después pueden retirarse sin impedir el arranque.
 - 2026-12-02 · [spec 001] Permisos iniciales → los tres roles reciben Inicio.Ver y Sesion.Cerrar; las demás operaciones se incorporan en specs posteriores.
 - 2026-12-02 · [spec 001] Autorización mínima → 001 incluye la infraestructura de permisos necesaria para proteger logout y acciones autenticadas; 002 cubre la gestión de cuentas de agentes y la administración de permisos.
 - 2026-12-02 · [spec 001] División por tamaño → separar la base con autenticación y roles (001) de la gestión de cuentas de agentes y permisos (002); las funcionalidades de tickets pasan a 003 y 004, y permisos finos a 005.

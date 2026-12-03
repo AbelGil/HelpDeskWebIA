@@ -1,6 +1,6 @@
 # Spec 001: Base de la aplicación, login y roles
 
-- Estado: borrador
+- Estado: planificado
 - Depende de: ninguno
 
 ## 1. Objetivo
@@ -33,10 +33,10 @@ Establecer la base por capas de HelpDeskWebIA y permitir que los solicitantes se
   - **CA-1** Dada una compilación de la solución, cuando se ejecuta el build, entonces todos los proyectos compilan y las referencias respetan la matriz permitida en `docs/rules.md`.
 - **RF-2** El sistema debe usar `Usuario : IdentityUser<int>` y `Rol : IdentityRole<int>` en Entidades, con `UrlId` y los campos de auditoría requeridos, y persistir Identity mediante EF Core en SQL Server.
   - **CA-2** Dada la configuración de base de datos válida, cuando se aplican las migraciones, entonces existen las tablas de Identity y las tablas propias necesarias para permisos, con las claves e índices requeridos y sin tipos de EF Core fuera de Datos.
-- **RF-3** El sistema debe crear de manera idempotente los roles Solicitante, Agente y Administrador y provisionar una cuenta Administrador inicial con nombre completo, correo y contraseña tomados de variables de entorno.
-  - **CA-3** Dada una configuración completa, cuando la aplicación inicia por primera vez, entonces crea los tres roles y la cuenta con rol Administrador.
-  - **CA-4** Dada una cuenta inicial ya existente, cuando la aplicación vuelve a iniciar, entonces no duplica la cuenta ni sobrescribe su contraseña.
-  - **CA-5** Dada la ausencia o invalidez de la configuración obligatoria del Administrador inicial, cuando la aplicación inicia, entonces detiene el arranque y muestra un error claro sin exponer secretos.
+- **RF-3** El sistema debe crear de manera idempotente los roles Solicitante, Agente y Administrador y provisionar una cuenta Administrador inicial con nombre completo, correo y contraseña tomados de variables de entorno. Las variables son obligatorias solo mientras no exista la cuenta inicial; una vez creada, pueden retirarse. La provisión nunca debe asignar privilegios de Administrador a una cuenta existente que no los tenga.
+  - **CA-3** Dada una configuración completa y un correo sin cuenta existente, cuando la aplicación inicia por primera vez, entonces crea los tres roles y la cuenta con rol Administrador.
+  - **CA-4** Dada la cuenta inicial ya existente con rol Administrador, cuando la aplicación vuelve a iniciar, entonces no duplica la cuenta ni sobrescribe su contraseña y puede iniciar aunque las variables de provisión ya no estén configuradas.
+  - **CA-5** Dada la ausencia o invalidez de la configuración obligatoria antes de crear la cuenta, o un correo configurado que ya pertenece a una cuenta sin rol Administrador, cuando la aplicación inicia, entonces detiene el arranque con un error claro y no eleva privilegios ni expone secretos.
 - **RF-4** El sistema debe permitir que un visitante se registre como Solicitante usando nombre completo, correo electrónico y contraseña, sin confirmación por correo.
   - **CA-6** Dada una entrada válida con un correo no registrado, cuando el visitante completa el registro, entonces se crea una cuenta activa con rol Solicitante, se inicia su sesión y se aplica Post/Redirect/Get.
   - **CA-7** Dada una entrada inválida o un correo ya registrado, cuando se envía el formulario, entonces se muestran errores en español, no se crea una cuenta duplicada y se conserva la entrada válida para corregirla.
@@ -64,7 +64,7 @@ Establecer la base por capas de HelpDeskWebIA y permitir que los solicitantes se
 - **RNF-1** Usar únicamente tecnologías, versiones, paquetes y dependencias de proyecto permitidos por `docs/rules.md`.
 - **RNF-2** Configurar SQL Server con `UseCompatibilityLevel(160)` y guardar las claves de Data Protection en SQL Server, con `SetApplicationName("HelpDeskWebIA")`.
 - **RNF-3** Mantener `DbContext` y tipos de EF Core exclusivamente en Datos; los controladores usan interfaces de servicio de Negocio y las vistas reciben ViewModels, nunca entidades.
-- **RNF-4** Mantener la auditoría definida en `docs/rules.md`; los campos de auditoría de Usuario y Rol se actualizan en UTC y no se asignan manualmente desde la lógica de negocio.
+- **RNF-4** Mantener la auditoría definida en `docs/rules.md`; los campos de auditoría de Usuario y Rol se actualizan en UTC y no se asignan manualmente desde la lógica de negocio. En escrituras automáticas de arranque que no tienen usuario autenticado, `CreadoPorId` y `ModificadoPorId` pueden quedar nulos únicamente para esas operaciones.
 - **RNF-5** Usar validación de servidor con Data Annotations en ViewModels, validación de cliente de la plantilla MVC, `[ValidateAntiForgeryToken]` en POST y Post/Redirect/Get en formularios.
 - **RNF-6** Mantener credenciales y secretos fuera del repositorio y no registrarlos en logs. Los errores inesperados se procesan con el manejador global, sin mostrar detalles técnicos.
 - **RNF-7** Las operaciones de E/S deben ser asíncronas y aceptar `CancellationToken`, de acuerdo con las reglas del proyecto.
@@ -93,7 +93,8 @@ Establecer la base por capas de HelpDeskWebIA y permitir que los solicitantes se
 - `AccountController.Logout` POST → cierra la sesión; protegido con `[TienePermiso(Permisos.Sesion.Cerrar)]` y antifalsificación.
 - `HomeController.Index` GET → página autenticada de bienvenida; protegido con `[TienePermiso(Permisos.Inicio.Ver)]`.
 - `Program.cs` → configura Identity, cookies, autorización, verificación de acciones MVC, inicialización idempotente, persistencia de claves de Data Protection y registro de capas.
-- Interfaces de servicios/repositorios → las operaciones de autenticación y registro se implementan en las capas correspondientes; ningún controlador accede directamente al DbContext.
+- `IAccountService` en `HelpDeskWebIA.Negocio/Interfaces/Services/` → contrato para las operaciones de registro, inicio/cierre de sesión y consulta del nombre del usuario actual; su adaptador se implementa en `HelpDeskWebIA.Web/Security/` y usa ASP.NET Core Identity. Los controladores solo dependen de esta interfaz.
+- Interfaces de repositorios y servicios → el resto de las operaciones se implementa en las capas correspondientes; ningún controlador accede directamente al DbContext ni a `UserManager`/`SignInManager`.
 
 ## 8. Criterios de aceptación
 Los criterios verificables están definidos junto a los requisitos funcionales de la sección 4 y usan los identificadores únicos CA-1 a CA-20. Cada criterio debe convertirse en una prueba automatizada adecuada a la capa responsable.
@@ -102,8 +103,9 @@ Los criterios verificables están definidos junto a los requisitos funcionales d
 - Correo ya registrado: no crear duplicados y mostrar un error de validación en español.
 - Modelo inválido o contraseña rechazada por la política predeterminada: no crear la cuenta y devolver el formulario con errores.
 - Credenciales incorrectas o cuenta bloqueada: usar el mismo mensaje genérico de inicio de sesión.
-- Configuración inicial de Administrador ausente o inválida: detener el arranque con un error claro, sin revelar el valor de secretos.
-- Cuenta Administrador ya existente: preservar la cuenta y la contraseña existente, sin duplicar ni sobrescribir.
+- Configuración inicial de Administrador ausente o inválida antes de crear la cuenta: detener el arranque con un error claro, sin revelar el valor de secretos.
+- El correo configurado ya pertenece a una cuenta sin rol Administrador: detener la provisión, sin asignar privilegios a esa cuenta.
+- Cuenta Administrador inicial ya existente: preservar la cuenta y la contraseña existente, no duplicarla ni sobrescribirla y no exigir de nuevo las variables de provisión.
 - Destino de redirección externo o no local: no redirigir fuera de la aplicación; utilizar la página de inicio.
 - Error inesperado de base de datos u otro fallo técnico: propagar al manejador global y no mostrar detalles técnicos al usuario.
 
