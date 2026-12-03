@@ -18,10 +18,24 @@ builder.Services.AddNegocio();
 builder.Services.AddDatos(builder.Configuration);
 builder.Services.AddIdentityCore<Usuario>(opciones => opciones.User.RequireUniqueEmail = true)
     .AddRoles<Rol>()
-    .AddEntityFrameworkStores<HelpDeskWebIADbContext>();
+    .AddEntityFrameworkStores<HelpDeskWebIADbContext>()
+    .AddSignInManager();
 builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme)
     .AddIdentityCookies();
+string rutaLogin = builder.Configuration["HelpDeskWebIA:Autenticacion:RutaLogin"]
+    ?? throw new InvalidOperationException("Configure la ruta de inicio de sesión.");
+string rutaAccesoDenegado = builder.Configuration["HelpDeskWebIA:Autenticacion:RutaAccesoDenegado"]
+    ?? throw new InvalidOperationException("Configure la ruta de acceso denegado.");
+builder.Services.ConfigureApplicationCookie(opciones =>
+{
+    opciones.LoginPath = rutaLogin;
+    opciones.AccessDeniedPath = rutaAccesoDenegado;
+    opciones.Cookie.HttpOnly = true;
+    opciones.Cookie.SameSite = SameSiteMode.Lax;
+    opciones.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+});
 builder.Services.AddWeb();
+builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddScoped<IdentityInitializer>();
 builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermisoPolicyProvider>();
 builder.Services.AddScoped<IAuthorizationHandler, PermisoHandler>();

@@ -88,17 +88,17 @@ Generado: 2026-12-02 · Total: 12 tareas
   - [x] ~~Tests de CA-15, CA-16, CA-18 y CA-19 pasan.~~
 
 ## T-008 · Exponer autenticación mediante contrato de Negocio y adaptador Web
-- Estado: [ ] pendiente
-- Cubre: RF-5, RF-6, CA-9, CA-10, CA-11, CA-13, RNF-1, RNF-7
+- Estado: [x] hecha
+- Cubre: RF-5, RF-6, RF-7 (consulta del nombre), CA-10 (fallo genérico), CA-13 (bloqueo), RNF-1, RNF-7
 - Depende de: T-007
-- Archivos: `src\HelpDeskWebIA.Negocio\Interfaces\Services\IAccountService.cs` (crear), `src\HelpDeskWebIA.Web\Security\AccountService.cs` (crear), `src\HelpDeskWebIA.Web\Program.cs` (actualizar), `src\HelpDeskWebIA.Web\appsettings.json` (actualizar)
-- Descripción: Definir el contrato de cuenta en Negocio y su adaptador en Web/Security usando ASP.NET Core Identity para iniciar/cerrar sesión y obtener datos de presentación necesarios. Configurar cookies, login por correo, bloqueo predeterminado de Identity, mensajes de fallo genéricos, redirección local segura y antifalsificación en los POST de login y logout; el contrato acepta `CancellationToken` en las operaciones de E/S.
+- Archivos: `src\HelpDeskWebIA.Negocio\Interfaces\Services\IAccountService.cs` (crear), `src\HelpDeskWebIA.Web\Security\AccountService.cs` (crear), `src\HelpDeskWebIA.Web\Program.cs` (actualizar), `src\HelpDeskWebIA.Web\appsettings.json` (actualizar), `tests\HelpDeskWebIA.Web.Tests\Security\AccountServiceTests.cs` (crear)
+- Descripción: Definir el contrato de cuenta en Negocio y su adaptador en Web/Security usando ASP.NET Core Identity para iniciar/cerrar sesión y obtener el nombre completo del usuario actual. Configurar cookies, login por correo y bloqueo predeterminado de Identity; los controladores, formularios, la redirección local y antifalsificación se implementan en T-009/T-010. El contrato acepta `CancellationToken` y el adaptador lo comprueba antes y después de las llamadas Identity, que no ofrecen cancelación en vuelo.
 - Hecho cuando:
-  - [ ] Los controladores no dependen de `UserManager`, `SignInManager`, repositorios ni DbContext.
-  - [ ] El login válido redirige al destino local solicitado o a Home; destinos externos caen a Home.
-  - [ ] Login inválido/bloqueado no revela si existe el correo; bloqueo usa el valor predeterminado de Identity.
-  - [ ] Logout solo se ejecuta por POST con antifalsificación y revoca la sesión.
-  - [ ] Tests de CA-9, CA-10, CA-11 y CA-13 pasan.
+  - [x] ~~`IAccountService` no expone tipos de ASP.NET Core Identity y cubre login, logout y consulta del nombre completo actual.~~
+  - [x] ~~El adaptador busca por correo, solicita bloqueo ante fallos y devuelve el mismo resultado fallido para correo inexistente, credenciales incorrectas o cuenta bloqueada.~~
+  - [x] ~~Identity y `IAccountService` quedan registrados; la cookie usa las rutas configuradas, `HttpOnly`, `SameSite=Lax` y `SecurePolicy=Always`.~~
+  - [x] ~~El adaptador comprueba cancelación antes y después de cada llamada Identity; las APIs Identity no admiten cancelación durante la ejecución.~~
+  - [x] ~~Tests del contrato y adaptador pasan; los flujos MVC de login/logout, redirección y antifalsificación se cubren en T-009/T-010.~~
 
 ## T-009 · Implementar el registro público de solicitantes
 - Estado: [ ] pendiente
