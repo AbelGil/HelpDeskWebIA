@@ -64,16 +64,16 @@ Generado: 2026-12-02 · Total: 12 tareas
   - [x] ~~Tests de CA-3, CA-4 y CA-5 pasan.~~
 
 ## T-006 · Crear el catálogo y la semilla mínima de permisos
-- Estado: [ ] pendiente
+- Estado: [~] en curso
 - Cubre: RF-8, RF-10, CA-17, CA-20, RNF-7
 - Depende de: T-002, T-004, T-005
-- Archivos: `src\HelpDeskWebIA.Entidades\Permiso.cs` (crear), `src\HelpDeskWebIA.Entidades\RolPermiso.cs` (crear), `src\HelpDeskWebIA.Entidades\UsuarioPermiso.cs` (crear), `src\HelpDeskWebIA.Negocio\Common\Permisos.cs` (crear), `src\HelpDeskWebIA.Datos\Configurations\PermisoConfiguration.cs` (crear), `src\HelpDeskWebIA.Datos\Configurations\RolPermisoConfiguration.cs` (crear), `src\HelpDeskWebIA.Datos\Configurations\UsuarioPermisoConfiguration.cs` (crear), `src\HelpDeskWebIA.Datos\Migrations\` (actualizar migraciones)
-- Descripción: Modelar el catálogo y las asignaciones de permisos conforme a las reglas, definiendo Inicio.Ver y Sesion.Cerrar como constantes con descripciones en español. Sincronizar el catálogo y otorgar ambos permisos a los tres roles de manera idempotente, sin duplicar permisos ni borrar asignaciones existentes.
+- Archivos: `src\HelpDeskWebIA.Entidades\Permiso.cs` (crear), `src\HelpDeskWebIA.Entidades\RolPermiso.cs` (crear), `src\HelpDeskWebIA.Entidades\UsuarioPermiso.cs` (crear), `src\HelpDeskWebIA.Negocio\Common\Permisos.cs` (crear), `src\HelpDeskWebIA.Negocio\Interfaces\Services\IPermisoInitializer.cs` (crear), `src\HelpDeskWebIA.Datos\Configurations\PermisoConfiguration.cs` (crear), `src\HelpDeskWebIA.Datos\Configurations\RolPermisoConfiguration.cs` (crear), `src\HelpDeskWebIA.Datos\Configurations\UsuarioPermisoConfiguration.cs` (crear), `src\HelpDeskWebIA.Datos\Seeders\PermisoInitializer.cs` (crear), `src\HelpDeskWebIA.Datos\Interceptors\ContextoAuditoria.cs` (actualizar), `src\HelpDeskWebIA.Datos\Context\HelpDeskWebIADbContext.cs` (actualizar), `src\HelpDeskWebIA.Datos\DependencyInjection.cs` (actualizar), `src\HelpDeskWebIA.Datos\Migrations\` (actualizar), `src\HelpDeskWebIA.Web\Program.cs` (actualizar), `tests\HelpDeskWebIA.Negocio.Tests\Common\PermisosTests.cs` (crear; pruebas de integración de EF/SQL aplazadas a T-012)
+- Descripción: Modelar el catálogo y las asignaciones de permisos conforme a las reglas, definiendo Inicio.Ver y Sesion.Cerrar como constantes con descripciones en español. Sincronizar el catálogo y otorgar ambos permisos a los tres roles de manera idempotente, sin duplicar permisos ni borrar asignaciones existentes. Ejecutar el inicializador al arranque mediante un contrato definido en Negocio e implementado en Datos.
 - Hecho cuando:
   - [ ] El modelo contiene Permisos, RolPermisos y UsuarioPermisos con claves e índices requeridos.
   - [ ] La semilla crea o actualiza las descripciones del catálogo y asigna los dos permisos mínimos a los tres roles.
   - [ ] Ejecuciones repetidas no duplican datos ni eliminan asignaciones existentes.
-  - [ ] Tests de CA-17 y CA-20 pasan.
+  - [ ] Las pruebas compatibles de catálogo pasan; las pruebas de CA-17 y CA-20 que requieren EF/SQL quedan para T-012.
 
 ## T-007 · Aplicar autorización dinámica y verificación cerrada de acciones
 - Estado: [ ] pendiente

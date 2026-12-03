@@ -7,7 +7,8 @@
 ## Estado actual
 - Spec activo: 001-base-login-roles
 - Última tarea completada: T-005 · Provisionar roles y cuenta administradora inicial.
-- Siguiente paso: T-006 · Crear el catálogo y la semilla mínima de permisos, cuando el usuario lo solicite.
+- Tarea en curso: T-006 · Crear el catálogo y la semilla mínima de permisos.
+- Siguiente paso: completar validación de T-006; tests y generación/validación del script EF siguen bloqueados por Application Control al cargar ensamblados locales.
 
 ## Specs
 | ID | Nombre | Estado | Tareas |
@@ -21,6 +22,8 @@
 ## Decisiones
 <!-- Respuestas del usuario a preguntas y elecciones de diseño. Una por entrada. -->
 <!-- - AAAA-MM-DD · [spec 001] Pregunta → Decisión. Motivo. -->
+- 2026-12-03 · [T-006] Exención de auditoría de la semilla → ampliar solo el alcance de arranque para altas/cambios de Permiso, RolPermiso y UsuarioPermiso, nunca borrados, porque la semilla corre sin actor autenticado.
+- 2026-12-03 · [T-006] Cableado y pruebas de la semilla → permitir `Datos/Seeders/PermisoInitializer.cs`, cablear la ejecución en `Program.cs` mediante un contrato de Negocio y aplazar pruebas que requieren EF/SQL a T-012 por la matriz permitida.
 - 2026-12-04 · [T-005] Variables del administrador inicial → `HelpDeskWebIA__AdministradorInicial__NombreCompleto`, `HelpDeskWebIA__AdministradorInicial__Correo` y `HelpDeskWebIA__AdministradorInicial__Contrasena`, para distinguir la configuración de otras aplicaciones.
 - 2026-12-04 · [T-005] Detección de provisión completada → considerar concluida la provisión si ya existe cualquier usuario con rol Administrador; con variables presentes, validar el correo configurado y fallar si pertenece a una cuenta sin ese rol.
 - 2026-12-03 · [T-004] Alcances de auditoría desde Web → exponer un contrato en Negocio e implementarlo en Datos, evitando que Web use tipos de Datos fuera del registro en Program.cs.
@@ -98,6 +101,7 @@
 ## Aprendizajes
 <!-- Cosas descubiertas al implementar que conviene recordar: errores, trucos, limitaciones. -->
 <!-- - AAAA-MM-DD · [T-003] Descripción breve. -->
+- 2026-12-03 · [T-006] Application Control (0x800711C7) sigue bloqueando la carga de ensamblados locales en `dotnet ef` y `dotnet test`, incluso con `--no-build`; `dotnet build` y `dotnet format --verify-no-changes` pasan. La migración y el snapshot se actualizaron manualmente y requieren validación con EF. T-006 permanece en curso, sin iniciar T-007.
 - 2026-12-03 · [T-004] `dotnet-ef` requiere `Microsoft.EntityFrameworkCore.Design` tanto en Datos como en el proyecto de inicio Web; el script idempotente verifica el esquema sin conexión real a SQL Server.
 - 2026-12-03 · [T-003] Un contrato `IAuditable` permite que el mismo interceptor cubra entidades de negocio, Usuario y Rol sin alterar su herencia; las pruebas que requieren proveedor EF/SQL se aplazan a T-012 para respetar las referencias permitidas.
 - 2026-12-02 · [T-002] El paquete aprobado `Ulid` expone `System.Ulid`; EF Core SQL Server 10.0.0 resolvía SqlClient 6.1.1 y Pkcs vulnerable, por lo que los paquetes Microsoft aprobados quedaron en el parche 10.0.15.

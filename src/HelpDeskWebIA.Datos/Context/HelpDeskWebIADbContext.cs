@@ -11,6 +11,12 @@ namespace HelpDeskWebIA.Datos.Context;
 public sealed class HelpDeskWebIADbContext(DbContextOptions<HelpDeskWebIADbContext> options)
     : IdentityDbContext<Usuario, Rol, int>(options), IDataProtectionKeyContext
 {
+    public DbSet<Permiso> Permisos => Set<Permiso>();
+
+    public DbSet<RolPermiso> RolPermisos => Set<RolPermiso>();
+
+    public DbSet<UsuarioPermiso> UsuarioPermisos => Set<UsuarioPermiso>();
+
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     protected override void OnModelCreating(ModelBuilder builder)

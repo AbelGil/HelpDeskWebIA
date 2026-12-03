@@ -2,6 +2,7 @@ using HelpDeskWebIA.Datos;
 using HelpDeskWebIA.Datos.Context;
 using HelpDeskWebIA.Entidades;
 using HelpDeskWebIA.Negocio;
+using HelpDeskWebIA.Negocio.Interfaces.Services;
 using HelpDeskWebIA.Web;
 using HelpDeskWebIA.Web.Security;
 using Microsoft.AspNetCore.DataProtection;
@@ -28,6 +29,8 @@ using (IServiceScope alcance = app.Services.CreateScope())
 {
     IdentityInitializer inicializador = alcance.ServiceProvider.GetRequiredService<IdentityInitializer>();
     await inicializador.InitializeAsync();
+    IPermisoInitializer inicializadorPermisos = alcance.ServiceProvider.GetRequiredService<IPermisoInitializer>();
+    await inicializadorPermisos.InitializeAsync();
 }
 
 // Configure the HTTP request pipeline.

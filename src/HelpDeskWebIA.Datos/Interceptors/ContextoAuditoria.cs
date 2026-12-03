@@ -12,8 +12,7 @@ public sealed class ContextoAuditoria : IContextoAuditoria
     {
         return _tipoExencion switch
         {
-            TipoExencion.Arranque => estado == EntityState.Added
-                && (tipoEntidad == typeof(Usuario) || tipoEntidad == typeof(Rol)),
+            TipoExencion.Arranque => PermiteEscrituraDeArranque(tipoEntidad, estado),
             TipoExencion.RegistroPublico => estado == EntityState.Added && tipoEntidad == typeof(Usuario),
             _ => false
         };
@@ -22,6 +21,16 @@ public sealed class ContextoAuditoria : IContextoAuditoria
     public IDisposable BeginEscriturasDeArranque()
     {
         return CrearAlcance(TipoExencion.Arranque);
+    }
+
+    private static bool PermiteEscrituraDeArranque(Type tipoEntidad, EntityState estado)
+    {
+        return (tipoEntidad == typeof(Usuario) || tipoEntidad == typeof(Rol))
+            ? estado == EntityState.Added
+            : (tipoEntidad == typeof(Permiso)
+                || tipoEntidad == typeof(RolPermiso)
+                || tipoEntidad == typeof(UsuarioPermiso))
+                && estado is EntityState.Added or EntityState.Modified;
     }
 
     public IDisposable BeginRegistroPublico()
