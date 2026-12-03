@@ -1,17 +1,30 @@
+using HelpDeskWebIA.Entidades;
+using HelpDeskWebIA.Negocio.Interfaces.Services;
+using Microsoft.EntityFrameworkCore;
+
 namespace HelpDeskWebIA.Datos.Interceptors;
 
-public sealed class ContextoAuditoria
+public sealed class ContextoAuditoria : IContextoAuditoria
 {
     private TipoExencion? _tipoExencion;
 
-    public bool PermiteEscrituraSinUsuario => _tipoExencion is not null;
+    public bool PermiteEscrituraSinUsuario(Type tipoEntidad, EntityState estado)
+    {
+        return _tipoExencion switch
+        {
+            TipoExencion.Arranque => estado == EntityState.Added
+                && (tipoEntidad == typeof(Usuario) || tipoEntidad == typeof(Rol)),
+            TipoExencion.RegistroPublico => estado == EntityState.Added && tipoEntidad == typeof(Usuario),
+            _ => false
+        };
+    }
 
-    public IDisposable PermitirEscriturasDeArranque()
+    public IDisposable BeginEscriturasDeArranque()
     {
         return CrearAlcance(TipoExencion.Arranque);
     }
 
-    public IDisposable PermitirRegistroPublico()
+    public IDisposable BeginRegistroPublico()
     {
         return CrearAlcance(TipoExencion.RegistroPublico);
     }

@@ -12,8 +12,15 @@ public sealed class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
             .HasConversion(urlId => urlId.ToString(), valor => Ulid.Parse(valor))
             .HasColumnType("char(26)")
             .IsRequired();
+        builder.Property(usuario => usuario.Email)
+            .IsRequired();
+        builder.Property(usuario => usuario.NormalizedEmail)
+            .IsRequired();
 
         builder.HasIndex(usuario => usuario.UrlId)
             .IsUnique();
+        builder.HasIndex(usuario => usuario.NormalizedEmail)
+            .IsUnique()
+            .HasDatabaseName("EmailIndex");
     }
 }

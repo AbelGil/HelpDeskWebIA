@@ -42,7 +42,7 @@ public sealed class AuditoriaInterceptor(
             return;
         }
 
-        int? usuarioId = GetUsuarioId();
+        int? usuarioId = GetUsuarioId(entradas);
         DateTime ahora = DateTime.UtcNow;
         foreach (EntityEntry<IAuditable> entrada in entradas)
         {
@@ -50,7 +50,7 @@ public sealed class AuditoriaInterceptor(
         }
     }
 
-    private int? GetUsuarioId()
+    private int? GetUsuarioId(EntityEntry<IAuditable>[] entradas)
     {
         int? usuarioId = usuarioActual.UsuarioId;
         if (usuarioActual.EstaAutenticado && usuarioId is null)
@@ -58,7 +58,9 @@ public sealed class AuditoriaInterceptor(
             throw new InvalidOperationException("No se pudo determinar el identificador del usuario autenticado.");
         }
 
-        if (usuarioId is null && !contextoAuditoria.PermiteEscrituraSinUsuario)
+        bool escrituraNoPermitida = entradas.Any(entrada =>
+            !contextoAuditoria.PermiteEscrituraSinUsuario(entrada.Entity.GetType(), entrada.State));
+        if (usuarioId is null && escrituraNoPermitida)
         {
             throw new InvalidOperationException("Las escrituras auditables requieren un usuario autenticado.");
         }

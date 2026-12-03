@@ -1,12 +1,17 @@
 using HelpDeskWebIA.Datos;
+using HelpDeskWebIA.Datos.Context;
 using HelpDeskWebIA.Negocio;
 using HelpDeskWebIA.Web;
+using Microsoft.AspNetCore.DataProtection;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddNegocio();
-builder.Services.AddDatos();
+builder.Services.AddDatos(builder.Configuration);
 builder.Services.AddWeb();
+builder.Services.AddDataProtection()
+    .PersistKeysToDbContext<HelpDeskWebIADbContext>()
+    .SetApplicationName("HelpDeskWebIA");
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();

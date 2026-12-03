@@ -19,37 +19,37 @@ Generado: 2026-12-02 · Total: 12 tareas
 - Cubre: RF-2, CA-2, RNF-1, RNF-3, RNF-4
 - Depende de: T-001
 - Archivos: `src\HelpDeskWebIA.Entidades\Usuario.cs` (crear), `src\HelpDeskWebIA.Entidades\Rol.cs` (crear), `src\HelpDeskWebIA.Entidades\Common\EntidadAuditable.cs` (crear), `src\HelpDeskWebIA.Datos\Context\HelpDeskWebIADbContext.cs` (crear), `src\HelpDeskWebIA.Datos\Configurations\UsuarioConfiguration.cs` (crear), `src\HelpDeskWebIA.Datos\Configurations\RolConfiguration.cs` (crear), `tests\HelpDeskWebIA.Negocio.Tests\Entities\IdentityEntitiesTests.cs` (crear), `src\HelpDeskWebIA.Entidades\HelpDeskWebIA.Entidades.csproj` y `src\HelpDeskWebIA.Datos\HelpDeskWebIA.Datos.csproj` (agregar paquetes aprobados)
-- Descripción: Modelar `Usuario : IdentityUser<int>` y `Rol : IdentityRole<int>` con UrlId y los campos de auditoría establecidos en las reglas. Configurar el contexto Identity y las conversiones/índices necesarios para UrlId en Datos, sin exponer tipos de EF Core en Entidades o Negocio. Verificar por prueba la herencia y las propiedades de las entidades; dejar pruebas de esquema y migración para T-004, cuando se configure EF Core/SQL Server.
+- Descripción: Modelar `Usuario : IdentityUser<int>` y `Rol : IdentityRole<int>` con UrlId y los campos de auditoría establecidos en las reglas. Configurar el contexto Identity y las conversiones/índices necesarios para UrlId en Datos, sin exponer tipos de EF Core en Entidades o Negocio. Verificar por prueba la herencia y las propiedades de las entidades; generar el esquema/migración en T-004 y aplazar el test automatizado de esquema a T-012 para respetar las referencias permitidas.
 - Hecho cuando:
   - [x] ~~Usuario y Rol tienen los campos requeridos, UrlId ULID y auditoría según `docs/rules.md`.~~
   - [x] ~~Las configuraciones mapean UrlId a `CHAR(26)` obligatorio y único.~~
   - [x] ~~El modelo compila y DbContext y configuraciones de EF Core existen solo en Datos.~~
-  - [x] ~~Las pruebas de modelo verifican herencia de Identity y campos; las pruebas de esquema/migración de CA-2 quedan para T-004.~~
+  - [x] ~~Las pruebas de modelo verifican herencia de Identity y campos; el esquema se genera en T-004 y el test automatizado de CA-2 queda para T-012.~~
 
 ## T-003 · Implementar la auditoría y el usuario actual
 - Estado: [x] hecha
 - Cubre: RF-2, CA-2, RNF-3, RNF-4, RNF-7
 - Depende de: T-002
 - Archivos: `src\HelpDeskWebIA.Entidades\Common\IAuditable.cs` (crear), `src\HelpDeskWebIA.Entidades\Common\EntidadAuditable.cs` (actualizar), `src\HelpDeskWebIA.Entidades\Usuario.cs` y `src\HelpDeskWebIA.Entidades\Rol.cs` (actualizar), `src\HelpDeskWebIA.Negocio\Interfaces\Services\IUsuarioActual.cs` (crear), `src\HelpDeskWebIA.Web\Security\UsuarioActual.cs` (crear), `src\HelpDeskWebIA.Web\DependencyInjection.cs` (crear), `src\HelpDeskWebIA.Web\Program.cs` (actualizar), `src\HelpDeskWebIA.Datos\Interceptors\AuditoriaInterceptor.cs` y `src\HelpDeskWebIA.Datos\Interceptors\ContextoAuditoria.cs` (crear), `src\HelpDeskWebIA.Datos\Context\HelpDeskWebIADbContext.cs` (actualizar), `src\HelpDeskWebIA.Negocio\DependencyInjection.cs` y `src\HelpDeskWebIA.Datos\DependencyInjection.cs` (crear o actualizar), `tests\HelpDeskWebIA.Web.Tests\Security\UsuarioActualTests.cs` (crear)
-- Descripción: Definir `IUsuarioActual` en Negocio e implementarlo en Web a partir del contexto autenticado. Configurar el interceptor para rellenar campos de auditoría en UTC al guardar y convertir eliminaciones en borrado lógico. Las escrituras sin actor solo pueden omitir `CreadoPorId`/`ModificadoPorId` mediante alcances explícitos y limitados al arranque o al registro público, sin asignar auditoría manualmente desde servicios de negocio. Las pruebas que requieren EF Core o SQL se completan en T-004.
+- Descripción: Definir `IUsuarioActual` en Negocio e implementarlo en Web a partir del contexto autenticado. Configurar el interceptor para rellenar campos de auditoría en UTC al guardar y convertir eliminaciones en borrado lógico. Las escrituras sin actor solo pueden omitir `CreadoPorId`/`ModificadoPorId` mediante alcances explícitos y limitados al arranque o al registro público, sin asignar auditoría manualmente desde servicios de negocio. Las pruebas que requieren EF Core o SQL se completan en T-012 para respetar la matriz de referencias de pruebas.
 - Hecho cuando:
   - [x] ~~Las escrituras auditables actualizan los campos aplicables en UTC usando el usuario actual disponible.~~
   - [x] ~~Solo los alcances explícitos de arranque y registro público permiten actor nulo; otros guardados anónimos fallan.~~
   - [x] ~~Las eliminaciones auditables se convierten en borrado lógico.~~
   - [x] ~~Los servicios se registran mediante extensiones de DI por capa y las operaciones de E/S usan `CancellationToken`.~~
-  - [x] ~~Las pruebas compatibles con las referencias permitidas pasan; las pruebas del interceptor que requieren EF/SQL se completan en T-004.~~
+  - [x] ~~Las pruebas compatibles con las referencias permitidas pasan; las pruebas del interceptor que requieren EF/SQL se completan en T-012.~~
 
 ## T-004 · Configurar SQL Server, migraciones y Data Protection
-- Estado: [ ] pendiente
+- Estado: [x] hecha
 - Cubre: RF-2, CA-2, RNF-1, RNF-2, RNF-7
 - Depende de: T-002, T-003
-- Archivos: `src\HelpDeskWebIA.Datos\DependencyInjection.cs` (actualizar), `src\HelpDeskWebIA.Datos\Context\HelpDeskWebIADbContext.cs` (actualizar), `src\HelpDeskWebIA.Datos\Migrations\` (crear migraciones), `src\HelpDeskWebIA.Web\Program.cs` (actualizar), `src\HelpDeskWebIA.Web\appsettings.json` (actualizar)
-- Descripción: Configurar proveedor SQL Server con `UseCompatibilityLevel(160)`, guardar las claves de Data Protection en el contexto SQL Server con `PersistKeysToDbContext` y fijar `SetApplicationName("HelpDeskWebIA")`. Leer la cadena de conexión desde configuración/variables de entorno y generar migraciones para Identity y Data Protection.
+- Archivos: `src\HelpDeskWebIA.Datos\DependencyInjection.cs` (actualizar), `src\HelpDeskWebIA.Datos\HelpDeskWebIA.Datos.csproj` y `src\HelpDeskWebIA.Web\HelpDeskWebIA.Web.csproj` (agregar paquete aprobado de herramientas de diseño), `src\HelpDeskWebIA.Negocio\Interfaces\Services\IContextoAuditoria.cs` (crear), `src\HelpDeskWebIA.Datos\Interceptors\ContextoAuditoria.cs` y `src\HelpDeskWebIA.Datos\Interceptors\AuditoriaInterceptor.cs` (actualizar para limitar las exenciones), `src\HelpDeskWebIA.Datos\Context\HelpDeskWebIADbContext.cs` y `src\HelpDeskWebIA.Datos\Configurations\UsuarioConfiguration.cs` (actualizar), `src\HelpDeskWebIA.Datos\Migrations\` (crear migraciones), `src\HelpDeskWebIA.Web\Program.cs` (actualizar), `src\HelpDeskWebIA.Web\appsettings.json` (actualizar)
+- Descripción: Configurar proveedor SQL Server con `UseCompatibilityLevel(160)`, guardar las claves de Data Protection en el contexto SQL Server con `PersistKeysToDbContext` y fijar `SetApplicationName("HelpDeskWebIA")`. Leer la cadena de conexión desde configuración/variables de entorno y generar migraciones para Identity y Data Protection. Por las referencias permitidas en `rules.md`, verificar el script/esquema generado ahora y aplazar el test automatizado de esquema a T-012.
 - Hecho cuando:
-  - [ ] Las migraciones crean las tablas de Identity y Data Protection con índices y claves esperados.
-  - [ ] La configuración conserva nivel de compatibilidad 160 y nombre fijo de aplicación.
-  - [ ] No hay secretos de conexión versionados y la aplicación puede resolver la configuración externa.
-  - [ ] Tests de CA-2 pasan.
+  - [x] ~~Las migraciones crean las tablas de Identity y Data Protection con índices y claves esperados.~~
+  - [x] ~~La configuración conserva nivel de compatibilidad 160 y nombre fijo de aplicación.~~
+  - [x] ~~No hay secretos de conexión versionados y la aplicación puede resolver la configuración externa.~~
+  - [x] ~~El script de migración generado confirma el esquema; el test automatizado de CA-2 queda para T-012.~~
 
 ## T-005 · Provisionar roles y cuenta administradora inicial
 - Estado: [ ] pendiente

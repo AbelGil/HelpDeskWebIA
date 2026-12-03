@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using HelpDeskWebIA.Entidades;
 using HelpDeskWebIA.Entidades.Common;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
@@ -8,8 +9,10 @@ using Microsoft.EntityFrameworkCore.Metadata;
 namespace HelpDeskWebIA.Datos.Context;
 
 public sealed class HelpDeskWebIADbContext(DbContextOptions<HelpDeskWebIADbContext> options)
-    : IdentityDbContext<Usuario, Rol, int>(options)
+    : IdentityDbContext<Usuario, Rol, int>(options), IDataProtectionKeyContext
 {
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
