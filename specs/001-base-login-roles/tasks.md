@@ -27,16 +27,17 @@ Generado: 2026-12-02 · Total: 12 tareas
   - [x] ~~Las pruebas de modelo verifican herencia de Identity y campos; las pruebas de esquema/migración de CA-2 quedan para T-004.~~
 
 ## T-003 · Implementar la auditoría y el usuario actual
-- Estado: [ ] pendiente
+- Estado: [x] hecha
 - Cubre: RF-2, CA-2, RNF-3, RNF-4, RNF-7
 - Depende de: T-002
-- Archivos: `src\HelpDeskWebIA.Negocio\Interfaces\Services\IUsuarioActual.cs` (crear), `src\HelpDeskWebIA.Web\Security\UsuarioActual.cs` (crear), `src\HelpDeskWebIA.Datos\Interceptors\AuditoriaInterceptor.cs` (crear), `src\HelpDeskWebIA.Datos\Context\HelpDeskWebIADbContext.cs` (actualizar), `src\HelpDeskWebIA.Negocio\DependencyInjection.cs` (crear o actualizar), `src\HelpDeskWebIA.Datos\DependencyInjection.cs` (crear o actualizar)
-- Descripción: Definir `IUsuarioActual` en Negocio e implementarlo en Web a partir del contexto autenticado. Configurar el interceptor para rellenar campos de auditoría en UTC al guardar; en escrituras automáticas de arranque sin sesión, permite valores nulos solo para `CreadoPorId` y `ModificadoPorId`, sin asignar auditoría manualmente desde servicios de negocio.
+- Archivos: `src\HelpDeskWebIA.Entidades\Common\IAuditable.cs` (crear), `src\HelpDeskWebIA.Entidades\Common\EntidadAuditable.cs` (actualizar), `src\HelpDeskWebIA.Entidades\Usuario.cs` y `src\HelpDeskWebIA.Entidades\Rol.cs` (actualizar), `src\HelpDeskWebIA.Negocio\Interfaces\Services\IUsuarioActual.cs` (crear), `src\HelpDeskWebIA.Web\Security\UsuarioActual.cs` (crear), `src\HelpDeskWebIA.Web\DependencyInjection.cs` (crear), `src\HelpDeskWebIA.Web\Program.cs` (actualizar), `src\HelpDeskWebIA.Datos\Interceptors\AuditoriaInterceptor.cs` y `src\HelpDeskWebIA.Datos\Interceptors\ContextoAuditoria.cs` (crear), `src\HelpDeskWebIA.Datos\Context\HelpDeskWebIADbContext.cs` (actualizar), `src\HelpDeskWebIA.Negocio\DependencyInjection.cs` y `src\HelpDeskWebIA.Datos\DependencyInjection.cs` (crear o actualizar), `tests\HelpDeskWebIA.Web.Tests\Security\UsuarioActualTests.cs` (crear)
+- Descripción: Definir `IUsuarioActual` en Negocio e implementarlo en Web a partir del contexto autenticado. Configurar el interceptor para rellenar campos de auditoría en UTC al guardar y convertir eliminaciones en borrado lógico. Las escrituras sin actor solo pueden omitir `CreadoPorId`/`ModificadoPorId` mediante alcances explícitos y limitados al arranque o al registro público, sin asignar auditoría manualmente desde servicios de negocio. Las pruebas que requieren EF Core o SQL se completan en T-004.
 - Hecho cuando:
-  - [ ] Las escrituras auditables actualizan los campos aplicables en UTC usando el usuario actual disponible.
-  - [ ] Solo las escrituras automáticas de arranque sin usuario autenticado permiten `CreadoPorId` y `ModificadoPorId` nulos.
-  - [ ] Los servicios se registran mediante extensiones de DI por capa y las operaciones de E/S usan `CancellationToken`.
-  - [ ] Tests de CA-2 pasan.
+  - [x] ~~Las escrituras auditables actualizan los campos aplicables en UTC usando el usuario actual disponible.~~
+  - [x] ~~Solo los alcances explícitos de arranque y registro público permiten actor nulo; otros guardados anónimos fallan.~~
+  - [x] ~~Las eliminaciones auditables se convierten en borrado lógico.~~
+  - [x] ~~Los servicios se registran mediante extensiones de DI por capa y las operaciones de E/S usan `CancellationToken`.~~
+  - [x] ~~Las pruebas compatibles con las referencias permitidas pasan; las pruebas del interceptor que requieren EF/SQL se completan en T-004.~~
 
 ## T-004 · Configurar SQL Server, migraciones y Data Protection
 - Estado: [ ] pendiente

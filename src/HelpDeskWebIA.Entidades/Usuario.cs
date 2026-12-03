@@ -1,8 +1,9 @@
+using HelpDeskWebIA.Entidades.Common;
 using Microsoft.AspNetCore.Identity;
 
 namespace HelpDeskWebIA.Entidades;
 
-public sealed class Usuario : IdentityUser<int>
+public sealed class Usuario : IdentityUser<int>, IAuditable
 {
     public Ulid UrlId { get; set; }
 

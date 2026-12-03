@@ -6,13 +6,13 @@
 
 ## Estado actual
 - Spec activo: 001-base-login-roles
-- Última tarea completada: T-002 · Definir las entidades de Identity y el contexto de datos.
-- Siguiente paso: implementar T-003 de `specs/001-base-login-roles/tasks.md` cuando el usuario lo solicite.
+- Última tarea completada: T-003 · Implementar la auditoría y el usuario actual.
+- Siguiente paso: implementar T-004 de `specs/001-base-login-roles/tasks.md` cuando el usuario lo solicite.
 
 ## Specs
 | ID | Nombre | Estado | Tareas |
 |----|--------|--------|--------|
-| 001 | Base, login y roles | en curso | 12 (2 hechas, 10 pendientes) |
+| 001 | Base, login y roles | en curso | 12 (3 hechas, 9 pendientes) |
 | 002 | Gestión de cuentas y permisos | pendiente | — |
 | 003 | Creación y listado de tickets | pendiente | — |
 | 004 | Atención de tickets | pendiente | — |
@@ -21,6 +21,10 @@
 ## Decisiones
 <!-- Respuestas del usuario a preguntas y elecciones de diseño. Una por entrada. -->
 <!-- - AAAA-MM-DD · [spec 001] Pregunta → Decisión. Motivo. -->
+- 2026-12-03 · [T-003] Auditoría del registro público → permitir campos de actor nulos mediante una exención explícita y limitada al registro propio, además de la exención de arranque; no habilitar guardados anónimos genéricos.
+- 2026-12-03 · [T-003] Registro de dependencias Web → añadir ahora una extensión DI en Web para registrar `IHttpContextAccessor` e `IUsuarioActual`.
+- 2026-12-03 · [T-003] Pruebas del interceptor → aplazar las pruebas que requieran EF Core/SQL hasta T-004 y limitar las pruebas de esta tarea a proyectos permitidos por rules.md.
+- 2026-12-03 · [T-003] Escrituras de arranque sin usuario autenticado → usar una exención explícita y limitada al arranque para permitir CreadoPorId/ModificadoPorId nulos; no permitirlo en cualquier guardado anónimo.
 - 2026-12-02 · [T-002] Prueba de entidades → agregar una prueba puntual en Negocio.Tests para verificar herencia de Identity y propiedades requeridas.
 - 2026-12-02 · [T-002] Pruebas de CA-2 → comprobar compilación y modelo de entidades en esta tarea; posponer pruebas de esquema/migración hasta T-004, cuando se configura EF Core/SQL Server.
 - 2026-12-02 · [T-001] Prueba de CA-1 → añadir una prueba de arquitectura que compruebe los proyectos de la solución y sus referencias permitidas.
@@ -90,6 +94,7 @@
 ## Aprendizajes
 <!-- Cosas descubiertas al implementar que conviene recordar: errores, trucos, limitaciones. -->
 <!-- - AAAA-MM-DD · [T-003] Descripción breve. -->
+- 2026-12-03 · [T-003] Un contrato `IAuditable` permite que el mismo interceptor cubra entidades de negocio, Usuario y Rol sin alterar su herencia; las pruebas que requieren proveedor EF/SQL se completan al configurar persistencia en T-004.
 - 2026-12-02 · [T-002] El paquete aprobado `Ulid` expone `System.Ulid`; EF Core SQL Server 10.0.0 resolvía SqlClient 6.1.1 y Pkcs vulnerable, por lo que los paquetes Microsoft aprobados quedaron en el parche 10.0.15.
 - 2026-12-02 · [T-001] La plantilla xUnit del SDK instalado genera xUnit v2 y Coverlet; se fijó explícitamente `xunit.v3` 3.2.2 y se mantuvieron solo los paquetes aprobados.
 

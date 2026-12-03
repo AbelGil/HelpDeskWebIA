@@ -1,6 +1,12 @@
+using HelpDeskWebIA.Datos;
+using HelpDeskWebIA.Negocio;
+using HelpDeskWebIA.Web;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+builder.Services.AddNegocio();
+builder.Services.AddDatos();
+builder.Services.AddWeb();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();

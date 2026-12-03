@@ -1,6 +1,6 @@
 namespace HelpDeskWebIA.Entidades.Common;
 
-public abstract class EntidadAuditable
+public abstract class EntidadAuditable : IAuditable
 {
     public DateTime FechaCreacion { get; set; }
 
