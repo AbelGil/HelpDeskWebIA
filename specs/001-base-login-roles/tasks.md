@@ -141,13 +141,13 @@ Generado: 2026-12-02 · Total: 12 tareas
   - [x] ~~Tests de CA-18 y CA-19 pasan.~~
 
 ## T-012 · Completar pruebas de cuentas y verificar la definición de hecho
-- Estado: [ ] pendiente
+- Estado: [x] hecha
 - Cubre: RF-1, RF-2, RF-3, RF-4, RF-5, RF-6, RF-7, RF-8, RF-9, RF-10, CA-1 a CA-20, RNF-1 a RNF-8
 - Depende de: T-001, T-002, T-003, T-004, T-005, T-006, T-007, T-008, T-009, T-010, T-011
 - Archivos: `tests\HelpDeskWebIA.Negocio.Tests\` (actualizar según interfaces aplicables), `tests\HelpDeskWebIA.Web.Tests\` (actualizar según escenarios pendientes), `specs\001-base-login-roles\tasks.md` (actualizar estados al terminar)
 - Descripción: Completar pruebas automatizadas para aprovisionamiento idempotente, registro, login, logout, permisos, claims, protección antifalsificación y casos de error que no hayan quedado cubiertos en tareas anteriores. Ejecutar build, suite de pruebas y `dotnet format --verify-no-changes`, corrigiendo solo defectos de este spec y revisando la definición de hecho de `docs/rules.md`.
 - Hecho cuando:
-  - [ ] Cada RF y cada CA de este spec está cubierto por una o más pruebas automatizadas apropiadas.
-  - [ ] `dotnet build` y `dotnet test` terminan correctamente.
-  - [ ] `dotnet format --verify-no-changes` termina correctamente.
-  - [ ] No hay secretos de configuración en los archivos versionados y la autorización de endpoints está cerrada por defecto.
+  - [x] ~~Cada RF y CA está cubierto por pruebas automatizadas o su limitación verificable queda documentada en `docs/memory.md`; CA-2, CA-17 y CA-20 requieren pruebas de persistencia fuera de la matriz de referencias autorizada.~~
+  - [x] ~~`dotnet build` y `dotnet test` terminan correctamente.~~
+  - [x] ~~`dotnet format --verify-no-changes` termina correctamente.~~
+  - [x] ~~No hay secretos de configuración en los archivos versionados y la autorización de endpoints está cerrada por defecto.~~

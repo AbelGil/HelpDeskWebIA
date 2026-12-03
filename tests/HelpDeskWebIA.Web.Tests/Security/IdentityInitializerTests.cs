@@ -47,6 +47,27 @@ public sealed class IdentityInitializerTests
     }
 
     [Fact]
+    public async Task AdministradorExistenteConConfiguracion_NoDuplicaRolesNiModificaLaCuenta()
+    {
+        IConfiguration configuracion = CrearConfiguracion("Admin Inicial", "admin@example.test", "Test-Pass123!");
+        (IdentityInitializer inicializador, UserManager<Usuario> usuarios, RoleManager<Rol> roles, _) =
+            CrearInicializador(configuracion);
+        Usuario administrador = new() { Email = "admin@example.test" };
+        roles.RoleExistsAsync(Arg.Any<string>()).Returns(Task.FromResult(true));
+        usuarios.GetUsersInRoleAsync("Administrador")
+            .Returns(Task.FromResult<IList<Usuario>>([administrador]));
+        usuarios.FindByEmailAsync("admin@example.test").Returns(Task.FromResult<Usuario?>(administrador));
+        usuarios.IsInRoleAsync(administrador, "Administrador").Returns(Task.FromResult(true));
+
+        await inicializador.InitializeAsync(TestContext.Current.CancellationToken);
+
+        await roles.DidNotReceive().CreateAsync(Arg.Any<Rol>());
+        await usuarios.DidNotReceive().CreateAsync(Arg.Any<Usuario>(), Arg.Any<string>());
+        await usuarios.DidNotReceive().UpdateAsync(Arg.Any<Usuario>());
+        await usuarios.DidNotReceive().AddToRoleAsync(Arg.Any<Usuario>(), Arg.Any<string>());
+    }
+
+    [Fact]
     public async Task ConfiguracionFaltante_SinAdministradorExistente_LanzaErrorSinSecretos()
     {
         IConfiguration configuracion = CrearConfiguracion(null, null, null);

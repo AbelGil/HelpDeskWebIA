@@ -5,14 +5,14 @@
 > Formato de fecha: AAAA-MM-DD.
 
 ## Estado actual
-- Spec activo: 001-base-login-roles
-- Última tarea completada: T-011 · Validar permisos de endpoints al arrancar y en pruebas web.
-- Siguiente tarea pendiente: T-012 · Completar pruebas de cuentas y verificar la definición de hecho. No iniciar hasta que el usuario lo solicite.
+- Último spec completado: 001-base-login-roles.
+- Última tarea completada: T-012 · Completar pruebas de cuentas y verificar la definición de hecho.
+- Siguiente trabajo pendiente: Spec 002 · Gestión de cuentas y permisos. No iniciar hasta que el usuario lo solicite.
 
 ## Specs
 | ID | Nombre | Estado | Tareas |
 |----|--------|--------|--------|
-| 001 | Base, login y roles | en curso | 12 (11 hechas, 1 pendiente) |
+| 001 | Base, login y roles | terminado | 12 (12 hechas, 0 pendientes) |
 | 002 | Gestión de cuentas y permisos | pendiente | — |
 | 003 | Creación y listado de tickets | pendiente | — |
 | 004 | Atención de tickets | pendiente | — |
@@ -21,6 +21,7 @@
 ## Decisiones
 <!-- Respuestas del usuario a preguntas y elecciones de diseño. Una por entrada. -->
 <!-- - AAAA-MM-DD · [spec 001] Pregunta → Decisión. Motivo. -->
+- 2026-12-03 · [T-012] Pruebas de persistencia → mantener `docs/rules.md` sin cambios, completar las pruebas permitidas y documentar CA-2/CA-17/CA-20 como limitación pendiente por la matriz que impide referenciar Datos desde los proyectos de pruebas.
 - 2026-12-03 · [T-010] ViewModels y pruebas de acceso → agregar LoginViewModel, HomeViewModel y pruebas MVC de login/logout/Home, ya que el alcance exige validar esos flujos sin exponer entidades ni Identity a los controladores.
 - 2026-12-03 · [T-009] Ampliación del registro → agregar `RegisterAsync` a `IAccountService` y `AccountService`, con pruebas del adaptador, porque el controlador no debe acceder directamente a `UserManager`/`SignInManager`.
 - 2026-12-03 · [T-009] Auditoría del registro → permitir también modificaciones de `Usuario` dentro del alcance explícito de registro público, porque Identity actualiza la cuenta al asignar el rol; no se habilitan guardados anónimos fuera de ese alcance.
@@ -108,6 +109,7 @@
 ## Aprendizajes
 <!-- Cosas descubiertas al implementar que conviene recordar: errores, trucos, limitaciones. -->
 <!-- - AAAA-MM-DD · [T-003] Descripción breve. -->
+- 2026-12-03 · [T-012] La suite termina con 44 pruebas aprobadas, build sin errores y `dotnet format --verify-no-changes` correcto. Se añadió cobertura de provisión idempotente del administrador; CA-2/CA-17/CA-20 quedan como verificaciones automatizadas de persistencia pendientes por la matriz permitida.
 - 2026-12-03 · [T-011] La comprobación de autorización ya se ejecutaba antes de la inicialización de la aplicación en `Program.cs`; las referencias existentes del proyecto de pruebas bastaron para descubrir las acciones MVC reales sin agregar paquetes. La suite completa pasa (43), el build y `dotnet format --verify-no-changes` pasan.
 - 2026-12-03 · [T-010] Los destinos de login deben validarse como locales tanto al mostrar como al procesar el formulario; las pruebas cubren rutas locales y externas, error genérico, antifalsificación, logout y permiso de Home. Build sin advertencias, suite completa pasa (41) y `dotnet format --verify-no-changes` pasa.
 - 2026-12-03 · [T-009] La asignación de rol Identity actualiza el usuario y el borrado compensatorio se procesa como borrado lógico; ambos requieren el alcance público explícito. Las pruebas verifican registro, rol, activación, errores y rollback dentro de ese alcance; la prueba integrada de persistencia del interceptor queda para T-012 por la matriz de referencias.
@@ -123,4 +125,5 @@
 
 ## Pendientes y dudas abiertas
 <!-- Preguntas que quedaron sin resolver o deuda técnica detectada. -->
+- [T-012] CA-2 (validación automatizada del esquema/migración) y CA-17/CA-20 (idempotencia de la semilla y preservación de asignaciones) quedan pendientes de pruebas de persistencia: la matriz de `docs/rules.md` prohíbe que los proyectos de pruebas referencien Datos y no se autorizaron cambios a esa regla.
 - Definir la versión de SQL Server en producción y, si es posterior a 2022, subir el nivel de compatibilidad en rules.md.
