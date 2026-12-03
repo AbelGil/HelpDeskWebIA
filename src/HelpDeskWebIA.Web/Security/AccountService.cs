@@ -4,8 +4,54 @@ using Microsoft.AspNetCore.Identity;
 
 namespace HelpDeskWebIA.Web.Security;
 
-public sealed class AccountService(SignInManager<Usuario> signInManager) : IAccountService
+public sealed class AccountService(
+    SignInManager<Usuario> signInManager,
+    IContextoAuditoria contextoAuditoria) : IAccountService
 {
+    private const string RolSolicitante = "Solicitante";
+
+    public async Task<AccountRegistrationResult> RegisterAsync(
+        string nombreCompleto,
+        string correo,
+        string contrasena,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        string correoNormalizado = correo.Trim();
+        Usuario usuario = new()
+        {
+            UrlId = Ulid.NewUlid(),
+            UserName = correoNormalizado,
+            Email = correoNormalizado,
+            EmailConfirmed = true,
+            NombreCompleto = nombreCompleto.Trim()
+        };
+
+        AccountRegistrationResult resultado = await CreateUserAndAssignRoleAsync(
+            usuario,
+            contrasena,
+            cancellationToken);
+        if (!resultado.EsExito)
+        {
+            return resultado;
+        }
+
+        cancellationToken.ThrowIfCancellationRequested();
+        await signInManager.SignInAsync(usuario, isPersistent: false);
+        if (cancellationToken.IsCancellationRequested)
+        {
+            await signInManager.SignOutAsync();
+            using (contextoAuditoria.BeginRegistroPublico())
+            {
+                await DeleteUserAsync(usuario);
+            }
+
+            cancellationToken.ThrowIfCancellationRequested();
+        }
+
+        return resultado;
+    }
+
     public async Task<bool> SignInAsync(
         string correo,
         string contrasena,
@@ -42,5 +88,80 @@ public sealed class AccountService(SignInManager<Usuario> signInManager) : IAcco
         Usuario? usuario = await signInManager.UserManager.GetUserAsync(signInManager.Context.User);
         cancellationToken.ThrowIfCancellationRequested();
         return usuario?.NombreCompleto;
+    }
+
+    private async Task<AccountRegistrationResult> CreateUserAndAssignRoleAsync(
+        Usuario usuario,
+        string contrasena,
+        CancellationToken cancellationToken)
+    {
+        using (contextoAuditoria.BeginRegistroPublico())
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            IdentityResult resultadoCrear = await signInManager.UserManager.CreateAsync(usuario, contrasena);
+            if (!resultadoCrear.Succeeded)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                return CrearResultadoFallido(resultadoCrear);
+            }
+
+            await ThrowIfCancelledAndDeleteUserAsync(usuario, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            IdentityResult resultadoRol = await signInManager.UserManager.AddToRoleAsync(usuario, RolSolicitante);
+            await ThrowIfCancelledAndDeleteUserAsync(usuario, cancellationToken);
+            if (!resultadoRol.Succeeded)
+            {
+                await DeleteUserAsync(usuario);
+                return CrearResultadoFallido(resultadoRol);
+            }
+        }
+
+        return new AccountRegistrationResult(true, Array.Empty<string>());
+    }
+
+    private async Task ThrowIfCancelledAndDeleteUserAsync(Usuario usuario, CancellationToken cancellationToken)
+    {
+        if (cancellationToken.IsCancellationRequested)
+        {
+            await DeleteUserAsync(usuario);
+            cancellationToken.ThrowIfCancellationRequested();
+        }
+    }
+
+    private async Task DeleteUserAsync(Usuario usuario)
+    {
+        IdentityResult resultado = await signInManager.UserManager.DeleteAsync(usuario);
+        if (!resultado.Succeeded)
+        {
+            throw new InvalidOperationException(
+                "No se pudo limpiar la cuenta incompleta durante el registro público.");
+        }
+    }
+
+    private static AccountRegistrationResult CrearResultadoFallido(IdentityResult resultado)
+    {
+        string[] errores = resultado.Errors
+            .Select(error => GetMensajeError(error.Code))
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+        if (errores.Length == 0)
+        {
+            errores = ["No se pudo crear la cuenta. Revisa los datos e inténtalo de nuevo."];
+        }
+
+        return new AccountRegistrationResult(false, errores);
+    }
+
+    private static string GetMensajeError(string codigo)
+    {
+        return codigo switch
+        {
+            "DuplicateEmail" or "DuplicateUserName" => "El correo electrónico ya está registrado.",
+            "InvalidEmail" => "Escribe un correo electrónico válido.",
+            "PasswordTooShort" or "PasswordRequiresNonAlphanumeric" or "PasswordRequiresDigit"
+                or "PasswordRequiresLower" or "PasswordRequiresUpper" or "PasswordRequiresUniqueChars"
+                => "La contraseña no cumple los requisitos predeterminados de seguridad.",
+            _ => "No se pudo crear la cuenta. Revisa los datos e inténtalo de nuevo."
+        };
     }
 }

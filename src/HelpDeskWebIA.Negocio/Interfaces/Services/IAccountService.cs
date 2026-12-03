@@ -2,6 +2,12 @@ namespace HelpDeskWebIA.Negocio.Interfaces.Services;
 
 public interface IAccountService
 {
+    Task<AccountRegistrationResult> RegisterAsync(
+        string nombreCompleto,
+        string correo,
+        string contrasena,
+        CancellationToken cancellationToken = default);
+
     Task<bool> SignInAsync(
         string correo,
         string contrasena,

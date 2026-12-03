@@ -101,17 +101,18 @@ Generado: 2026-12-02 · Total: 12 tareas
   - [x] ~~Tests del contrato y adaptador pasan; los flujos MVC de login/logout, redirección y antifalsificación se cubren en T-009/T-010.~~
 
 ## T-009 · Implementar el registro público de solicitantes
-- Estado: [ ] pendiente
+- Estado: [x] hecha
 - Cubre: RF-4, RF-6, CA-6, CA-7, CA-8, CA-12, RNF-5, RNF-7
 - Depende de: T-008
-- Archivos: `src\HelpDeskWebIA.Web\Controllers\AccountController.cs` (crear con acciones de registro), `src\HelpDeskWebIA.Web\ViewModels\Account\RegisterViewModel.cs` (crear), `src\HelpDeskWebIA.Web\Views\Account\Register.cshtml` (crear), `src\HelpDeskWebIA.Web\Views\Shared\_ValidationScriptsPartial.cshtml` (crear o actualizar)
-- Descripción: Crear vistas y acción MVC de registro con ViewModel para nombre completo, correo y contraseña. Validar entradas en servidor con Data Annotations y en cliente con las librerías autorizadas; el servidor asigna exclusivamente rol Solicitante, activa la cuenta e inicia sesión en éxito siguiendo Post/Redirect/Get.
+- Archivos: `src\HelpDeskWebIA.Negocio\Interfaces\Services\IAccountService.cs` (actualizar con `RegisterAsync` y el resultado tipado), `src\HelpDeskWebIA.Negocio\Interfaces\Services\AccountRegistrationResult.cs` (crear), `src\HelpDeskWebIA.Web\Security\AccountService.cs` (actualizar), `src\HelpDeskWebIA.Datos\Interceptors\ContextoAuditoria.cs` (actualizar para limitar altas, actualizaciones y rollback de Usuario al alcance público de registro), `src\HelpDeskWebIA.Web\Controllers\AccountController.cs` (crear con acciones de registro), `src\HelpDeskWebIA.Web\ViewModels\Account\RegisterViewModel.cs` (crear), `src\HelpDeskWebIA.Web\Views\Account\Register.cshtml` (crear), `src\HelpDeskWebIA.Web\Views\Shared\_ValidationScriptsPartial.cshtml` (crear o actualizar), `tests\HelpDeskWebIA.Web.Tests\Security\AccountServiceTests.cs` (actualizar), `tests\HelpDeskWebIA.Web.Tests\Security\AccountControllerTests.cs` (crear)
+- Descripción: Crear vistas y acción MVC de registro con ViewModel para nombre completo, correo y contraseña. Validar entradas en servidor con Data Annotations y en cliente con las librerías autorizadas; el servidor asigna exclusivamente rol Solicitante, activa la cuenta e inicia sesión en éxito siguiendo Post/Redirect/Get. El controlador consume `IAccountService`; Identity permanece en el adaptador Web. El alcance de auditoría permite exclusivamente altas/actualizaciones de Usuario y el borrado lógico de rollback durante el registro público. El adaptador comprueba `CancellationToken` antes y después de llamadas de Identity, que no ofrecen cancelación en vuelo.
 - Hecho cuando:
-  - [ ] El registro válido crea un solicitante activo y lo autentica automáticamente.
-  - [ ] Correo duplicado, modelo inválido o política de contraseña incumplida devuelve errores en español sin duplicar cuentas.
-  - [ ] El rol nunca se toma de entrada controlada por el cliente.
-  - [ ] El POST valida antifalsificación y ModelState antes de invocar el servicio.
-  - [ ] Tests de CA-6, CA-7, CA-8 y CA-12 pasan.
+  - [x] ~~El registro válido crea un solicitante activo y lo autentica automáticamente.~~
+  - [x] ~~Correo duplicado, modelo inválido o política de contraseña incumplida devuelve errores en español sin duplicar cuentas.~~
+  - [x] ~~El rol nunca se toma de entrada controlada por el cliente.~~
+  - [x] ~~El POST valida antifalsificación y ModelState antes de invocar el servicio.~~
+  - [x] ~~Las escrituras de Identity y el rollback permanecen dentro del alcance explícito de auditoría pública.~~
+  - [x] ~~Tests de CA-6, CA-7, CA-8 y CA-12 pasan.~~
 
 ## T-010 · Crear la página inicial y las vistas de acceso
 - Estado: [ ] pendiente

@@ -6,13 +6,13 @@
 
 ## Estado actual
 - Spec activo: 001-base-login-roles
-- Última tarea completada: T-008 · Exponer autenticación mediante contrato de Negocio y adaptador Web.
-- Siguiente tarea pendiente: T-009 · Implementar el registro público de solicitantes. No iniciar hasta que el usuario lo solicite.
+- Última tarea completada: T-009 · Implementar el registro público de solicitantes.
+- Siguiente tarea pendiente: T-010 · Crear la página inicial y las vistas de acceso. No iniciar hasta que el usuario lo solicite.
 
 ## Specs
 | ID | Nombre | Estado | Tareas |
 |----|--------|--------|--------|
-| 001 | Base, login y roles | en curso | 12 (8 hechas, 4 pendientes) |
+| 001 | Base, login y roles | en curso | 12 (9 hechas, 3 pendientes) |
 | 002 | Gestión de cuentas y permisos | pendiente | — |
 | 003 | Creación y listado de tickets | pendiente | — |
 | 004 | Atención de tickets | pendiente | — |
@@ -21,6 +21,9 @@
 ## Decisiones
 <!-- Respuestas del usuario a preguntas y elecciones de diseño. Una por entrada. -->
 <!-- - AAAA-MM-DD · [spec 001] Pregunta → Decisión. Motivo. -->
+- 2026-12-03 · [T-009] Ampliación del registro → agregar `RegisterAsync` a `IAccountService` y `AccountService`, con pruebas del adaptador, porque el controlador no debe acceder directamente a `UserManager`/`SignInManager`.
+- 2026-12-03 · [T-009] Auditoría del registro → permitir también modificaciones de `Usuario` dentro del alcance explícito de registro público, porque Identity actualiza la cuenta al asignar el rol; no se habilitan guardados anónimos fuera de ese alcance.
+- 2026-12-03 · [T-009] Rollback de registro → permitir borrado lógico de `Usuario` solo dentro de `BeginRegistroPublico`, para limpiar una cuenta incompleta ante fallo o cancelación.
 - 2026-12-03 · [T-008] Cancelación de operaciones Identity → aceptar el límite de sus APIs; el adaptador comprobará CancellationToken antes y después de cada llamada porque Identity no permite cancelarlas durante su ejecución.
 - 2026-12-03 · [T-008] Límites con T-009/T-010 → mantener este trabajo en contrato, adaptador y configuración Identity; dejar controladores, redirecciones de formulario y antifalsificación para las tareas que los nombran.
 - 2026-12-03 · [T-008] Pruebas del adaptador → agregar `tests/HelpDeskWebIA.Web.Tests/Security/AccountServiceTests.cs` y registrarlo en `tasks.md`, ya que el alcance exige pruebas y no listaba archivo de pruebas.
@@ -104,6 +107,8 @@
 ## Aprendizajes
 <!-- Cosas descubiertas al implementar que conviene recordar: errores, trucos, limitaciones. -->
 <!-- - AAAA-MM-DD · [T-003] Descripción breve. -->
+- 2026-12-03 · [T-009] La asignación de rol Identity actualiza el usuario y el borrado compensatorio se procesa como borrado lógico; ambos requieren el alcance público explícito. Las pruebas verifican registro, rol, activación, errores y rollback dentro de ese alcance; la prueba integrada de persistencia del interceptor queda para T-012 por la matriz de referencias.
+- 2026-12-03 · [T-009] Tests focalizados pasan (16), build sin advertencias, suite completa pasa (33) y `dotnet format --verify-no-changes` pasa.
 - 2026-12-04 · [T-008] Las APIs de Identity usadas para buscar usuario, iniciar y cerrar sesión no aceptan CancellationToken; el adaptador comprueba cancelación antes y después. Los tests focalizados pasan (8/8), la solución compila sin advertencias, la suite completa pasa (25/25) y `dotnet format --verify-no-changes` pasa.
 - 2026-12-03 · [T-007] Las pruebas de autorización y fábrica de claims pasan; `dotnet test HelpDeskWebIA.slnx` pasó (17 pruebas), build sin advertencias y formato. La consulta EF de permisos efectivos queda pendiente de prueba integrada junto con las validaciones de persistencia aplazadas a T-012 por la matriz de referencias permitidas.
 - 2026-12-03 · [T-006] Tras resolverse el bloqueo de Application Control, la prueba enfocada pasó (1/1) y `dotnet ef migrations script --idempotent` generó correctamente el esquema de Identity y permisos; también pasan build sin advertencias y formato.

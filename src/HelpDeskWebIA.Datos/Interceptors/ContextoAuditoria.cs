@@ -13,7 +13,10 @@ public sealed class ContextoAuditoria : IContextoAuditoria
         return _tipoExencion switch
         {
             TipoExencion.Arranque => PermiteEscrituraDeArranque(tipoEntidad, estado),
-            TipoExencion.RegistroPublico => estado == EntityState.Added && tipoEntidad == typeof(Usuario),
+            TipoExencion.RegistroPublico => tipoEntidad == typeof(Usuario)
+                && (estado == EntityState.Added
+                    || estado == EntityState.Modified
+                    || estado == EntityState.Deleted),
             _ => false
         };
     }
