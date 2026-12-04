@@ -17,6 +17,11 @@
                 <div class="navbar-nav ms-auto">
                     @if (User.Identity?.IsAuthenticated == true)
                     {
+                        @if (User.IsInRole("Solicitante"))
+                        {
+                            <a class="nav-link" asp-controller="Tickets" asp-action="Index">Mis tickets</a>
+                            <a class="nav-link" asp-controller="Tickets" asp-action="Create">Crear ticket</a>
+                        }
                         <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
                             @Html.AntiForgeryToken()
                             <button type="submit" class="nav-link btn btn-link">Cerrar sesión</button>

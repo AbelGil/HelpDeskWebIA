@@ -1,0 +1,8 @@
+namespace HelpDeskWebIA.Negocio.Common;
+
+public static class CodigosError
+{
+    public const string DatosInvalidos = "datos_invalidos";
+    public const string NoAutenticado = "no_autenticado";
+    public const string NoEncontrado = "no_encontrado";
+}

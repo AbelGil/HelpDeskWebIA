@@ -17,6 +17,8 @@ public sealed class HelpDeskWebIADbContext(DbContextOptions<HelpDeskWebIADbConte
 
     public DbSet<UsuarioPermiso> UsuarioPermisos => Set<UsuarioPermiso>();
 
+    public DbSet<Ticket> Tickets => Set<Ticket>();
+
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     protected override void OnModelCreating(ModelBuilder builder)

@@ -9,6 +9,7 @@ public sealed class PermisosTests
     {
         Assert.Equal("Inicio.Ver", Permisos.Inicio.Ver);
         Assert.Equal("Sesion.Cerrar", Permisos.Sesion.Cerrar);
+        Assert.Equal("Tickets.Acceder", Permisos.Tickets.Acceder);
         Assert.Collection(
             Permisos.Catalogo,
             permiso =>
@@ -22,6 +23,12 @@ public sealed class PermisosTests
                 Assert.Equal(Permisos.Sesion.Cerrar, permiso.Nombre);
                 Assert.Equal("Sesion", permiso.Modulo);
                 Assert.Equal(Permisos.Sesion.DescripcionCerrar, permiso.Descripcion);
+            },
+            permiso =>
+            {
+                Assert.Equal(Permisos.Tickets.Acceder, permiso.Nombre);
+                Assert.Equal("Tickets", permiso.Modulo);
+                Assert.Equal(Permisos.Tickets.DescripcionAcceder, permiso.Descripcion);
             });
     }
 }

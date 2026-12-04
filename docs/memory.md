@@ -5,22 +5,31 @@
 > Formato de fecha: AAAA-MM-DD.
 
 ## Estado actual
-- Último spec completado: 001-base-login-roles.
+- Último spec completado: 002-creacion-listado-tickets.
 - Specs redactados: 002-creacion-listado-tickets y 003-atencion-tickets.
-- Spec activo: 002-creacion-listado-tickets.
-- Siguiente tarea pendiente: T-001 · Definir la entidad y los estados de ticket. No iniciar hasta que el usuario lo solicite.
+- Spec activo: ninguno; esperar solicitud para iniciar 003-atencion-tickets.
+- Tarea en curso: ninguna. T-001 a T-009 del spec 002 completadas.
 
 ## Specs
 | ID | Nombre | Estado | Tareas |
 |----|--------|--------|--------|
 | 001 | Base, login y roles | terminado | 12 (12 hechas, 0 pendientes) |
-| 002 | Creación, listado y detalle de tickets | planificado | 9 (0 hechas, 9 pendientes) |
+| 002 | Creación, listado y detalle de tickets | terminado | 9 (9 hechas, 0 pendientes) |
 | 003 | Atención de tickets y alta mínima de agentes | borrador | — |
 | 004 | Atención de tickets (alcance anterior) | descartado; ID reservado | — |
 | 005 | Permisos finos y detalles | descartado; ID reservado | — |
 
 ## Decisiones
 <!-- Respuestas del usuario a preguntas y elecciones de diseño. Una por entrada. -->
+- 2026-12-04 · [T-009] Verificación final → build completo correcto; 14 pruebas de Negocio.Tests y 51 de Web.Tests pasan; `dotnet format --verify-no-changes` y script idempotente de migración pasan. No se añadieron secretos. CA-2/CA-3 no tienen prueba integrada de persistencia porque `rules.md` prohíbe referenciar Datos desde pruebas; CA-7 se cubre con enum/modelo y revisión de texto en vistas, que compilan Razor.
+- 2026-12-04 · [T-008] Vistas de tickets → formularios y vistas Bootstrap en español para crear, listar y consultar; mensaje vacío, paginación, cuatro estados incluidos “En progreso” y navegación solo para solicitantes. Compilación Razor y formato pasan.
+- 2026-12-04 · [T-007] MVC de tickets → acciones Create/Index/Details y ViewModels implementados con permiso + rol Solicitante, antifalsificación, PRG, validación y detalle no encontrado para UrlId malformado/ajeno/inexistente. Nueve pruebas del controlador y las dos pruebas de autorización pasan; build de Web.Tests y formato correctos.
+- 2026-12-04 · [T-006] Permiso → añadido `Tickets.Acceder` al catálogo con módulo y descripción en español; la prueba confirma su única entrada y datos. La semilla compartida continúa concediendo automáticamente el catálogo según el comportamiento existente. Build, prueba enfocada y formato pasan.
+- 2026-12-04 · [T-005] Servicio de tickets → validación de asunto/descripción, propiedad desde IUsuarioActual, asignación de UrlId/estado inicial, paginación de 10 con normalización de límites y resultados opacos para detalles no disponibles; DI y registro de creación completados. Nueve pruebas enfocadas, compilación y formato pasan. Se acotó también el OFFSET para valores extremos.
+- 2026-12-04 · [T-004] Repositorio de tickets → se implementaron inserción, detalle y paginación con filtros del solicitante, proyección sin Id interno, orden por fecha/Id y cancelación; DI registra el contrato. La solución compila y `dotnet format --verify-no-changes` pasa. Las pruebas directas de consulta EF no se agregaron por la matriz de referencias de rules.md.
+- 2026-12-04 · [T-003] Persistencia de tickets → mapeo y migración AddTickets creados con Id IDENTITY, UrlId char(26) único, límites de asunto/descripción y FK requerida con usuario; el script `dotnet ef migrations script --idempotent` incluye Tickets y sus índices. La solución compila y `dotnet format --verify-no-changes` pasa; se conservó el helper del snapshot requerido por los diseñadores de migraciones existentes.
+- 2026-12-04 · [T-002] Contratos de tickets → se definieron contratos asíncronos con cancelación y propietario explícito en el repositorio, DTOs sin Id interno, página tipada y patrón `Result`/`Result<T>` exigido por rules.md. La compilación de Negocio.Tests, sus 5 pruebas y `dotnet format --verify-no-changes` pasan.
+- 2026-12-04 · [T-001] Modelo de ticket → se agregó la entidad `Ticket` con `Id` interno, `UrlId`, asunto, descripción, estado predeterminado `Abierto`, `SolicitanteId` y navegación al solicitante; `EstadoTicket` enum contiene los cuatro estados acordados. Build de Negocio.Tests y 2 pruebas enfocadas pasan.
 <!-- - AAAA-MM-DD · [spec 001] Pregunta → Decisión. Motivo. -->
 - 2026-12-04 · [spec 002] Paginación → páginas fijas de 10, ordenar por FechaCreacion descendente y usar Id interno descendente solo como desempate estable; páginas inválidas se normalizan a la primera o última según el rango.
 - 2026-12-04 · [spec 002] Permiso de tickets → conservar la semántica actual de la semilla, que concede cada permiso del catálogo a los tres roles, y combinar `Tickets.Acceder` con `[Authorize(Roles = "Solicitante")]` en las acciones de este spec; Negocio también filtra por propietario. No introducir grants por rol ni administración fina.

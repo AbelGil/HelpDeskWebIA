@@ -1,0 +1,35 @@
+@using HelpDeskWebIA.Entidades.Enums
+@model HelpDeskWebIA.Web.ViewModels.Tickets.TicketDetalleViewModel
+
+@{
+    ViewData["Title"] = "Detalle del ticket";
+}
+
+<h1>Detalle del ticket</h1>
+<dl class="row">
+    <dt class="col-sm-3">Asunto</dt>
+    <dd class="col-sm-9">@Model.Asunto</dd>
+    <dt class="col-sm-3">Descripción</dt>
+    <dd class="col-sm-9 text-break">@Model.Descripcion</dd>
+    <dt class="col-sm-3">Estado</dt>
+    <dd class="col-sm-9">
+        @switch (Model.Estado)
+        {
+            case EstadoTicket.Abierto:
+                <span>Abierto</span>
+                break;
+            case EstadoTicket.EnProgreso:
+                <span>En progreso</span>
+                break;
+            case EstadoTicket.Resuelto:
+                <span>Resuelto</span>
+                break;
+            case EstadoTicket.Cerrado:
+                <span>Cerrado</span>
+                break;
+        }
+    </dd>
+    <dt class="col-sm-3">Fecha de creación</dt>
+    <dd class="col-sm-9">@Model.FechaCreacion.ToString("g")</dd>
+</dl>
+<a asp-action="Index" class="btn btn-outline-secondary">Volver a mis tickets</a>

@@ -1,0 +1,72 @@
+@using HelpDeskWebIA.Entidades.Enums
+@model HelpDeskWebIA.Web.ViewModels.Tickets.TicketListadoViewModel
+
+@{
+    ViewData["Title"] = "Mis tickets";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Mis tickets</h1>
+    <a asp-action="Create" class="btn btn-primary">Crear ticket</a>
+</div>
+
+@if (Model.Tickets.Count == 0)
+{
+    <div class="alert alert-info" role="status">
+        Todavía no has creado tickets. <a asp-action="Create" class="alert-link">Crea tu primer ticket</a>.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th scope="col">Asunto</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col">Fecha de creación</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var ticket in Model.Tickets)
+                {
+                    <tr>
+                        <td><a asp-action="Details" asp-route-urlId="@ticket.UrlId">@ticket.Asunto</a></td>
+                        <td>
+                            @switch (ticket.Estado)
+                            {
+                                case EstadoTicket.Abierto:
+                                    <span>Abierto</span>
+                                    break;
+                                case EstadoTicket.EnProgreso:
+                                    <span>En progreso</span>
+                                    break;
+                                case EstadoTicket.Resuelto:
+                                    <span>Resuelto</span>
+                                    break;
+                                case EstadoTicket.Cerrado:
+                                    <span>Cerrado</span>
+                                    break;
+                            }
+                        </td>
+                        <td>@ticket.FechaCreacion.ToString("g")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <nav aria-label="Paginación de tickets">
+        <ul class="pagination">
+            <li class="page-item @(Model.NumeroPagina <= 1 ? "disabled" : string.Empty)">
+                <a class="page-link" asp-action="Index" asp-route-pagina="@(Model.NumeroPagina - 1)" aria-label="Página anterior">Anterior</a>
+            </li>
+            <li class="page-item disabled">
+                <span class="page-link">Página @Model.NumeroPagina de @Model.TotalPaginas</span>
+            </li>
+            <li class="page-item @(Model.NumeroPagina >= Model.TotalPaginas ? "disabled" : string.Empty)">
+                <a class="page-link" asp-action="Index" asp-route-pagina="@(Model.NumeroPagina + 1)" aria-label="Página siguiente">Siguiente</a>
+            </li>
+        </ul>
+    </nav>
+}

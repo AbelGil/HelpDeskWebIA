@@ -2,6 +2,7 @@ using HelpDeskWebIA.Datos.Context;
 using HelpDeskWebIA.Datos.Interceptors;
 using HelpDeskWebIA.Datos.Repositories;
 using HelpDeskWebIA.Datos.Seeders;
+using HelpDeskWebIA.Negocio.Interfaces.Repositories;
 using HelpDeskWebIA.Negocio.Interfaces.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -24,6 +25,7 @@ public static class DependencyInjection
         services.AddScoped<AuditoriaInterceptor>();
         services.AddScoped<IPermisoInitializer, PermisoInitializer>();
         services.AddScoped<IPermisosEfectivosProvider, PermisosEfectivosProvider>();
+        services.AddScoped<ITicketRepository, TicketRepository>();
         services.AddDbContext<HelpDeskWebIADbContext>((proveedor, opciones) =>
             opciones.UseSqlServer(connectionString, sqlServer => sqlServer.UseCompatibilityLevel(160))
                 .AddInterceptors(proveedor.GetRequiredService<AuditoriaInterceptor>()));

@@ -27,6 +27,56 @@ namespace HelpDeskWebIA.Datos.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("HelpDeskWebIA.Entidades.Permiso", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("CreadoPorId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("EstaEliminado")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaEliminacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaModificacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ModificadoPorId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Modulo")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Nombre")
+                        .IsUnique()
+                        .HasFilter("[EstaEliminado] = 0");
+
+                    b.ToTable("Permisos");
+                });
+
             modelBuilder.Entity("HelpDeskWebIA.Entidades.Rol", b =>
                 {
                     b.Property<int>("Id")
@@ -82,56 +132,6 @@ namespace HelpDeskWebIA.Datos.Migrations
                     b.ToTable("AspNetRoles", (string)null);
                 });
 
-            modelBuilder.Entity("HelpDeskWebIA.Entidades.Permiso", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int?>("CreadoPorId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Descripcion")
-                        .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.Property<bool>("EstaEliminado")
-                        .HasColumnType("bit");
-
-                    b.Property<DateTime>("FechaCreacion")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime?>("FechaEliminacion")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime?>("FechaModificacion")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("ModificadoPorId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Modulo")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<string>("Nombre")
-                        .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Nombre")
-                        .IsUnique()
-                        .HasFilter("[EstaEliminado] = 0");
-
-                    b.ToTable("Permisos");
-                });
-
             modelBuilder.Entity("HelpDeskWebIA.Entidades.RolPermiso", b =>
                 {
                     b.Property<int>("RolId")
@@ -165,19 +165,32 @@ namespace HelpDeskWebIA.Datos.Migrations
                     b.ToTable("RolPermisos");
                 });
 
-            modelBuilder.Entity("HelpDeskWebIA.Entidades.UsuarioPermiso", b =>
+            modelBuilder.Entity("HelpDeskWebIA.Entidades.Ticket", b =>
                 {
-                    b.Property<int>("UsuarioId")
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    b.Property<int>("PermisoId")
-                        .HasColumnType("int");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Asunto")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
 
                     b.Property<int?>("CreadoPorId")
                         .HasColumnType("int");
 
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
                     b.Property<bool>("EstaEliminado")
                         .HasColumnType("bit");
+
+                    b.Property<int>("Estado")
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("FechaCreacion")
                         .HasColumnType("datetime2");
@@ -191,11 +204,21 @@ namespace HelpDeskWebIA.Datos.Migrations
                     b.Property<int?>("ModificadoPorId")
                         .HasColumnType("int");
 
-                    b.HasKey("UsuarioId", "PermisoId");
+                    b.Property<int>("SolicitanteId")
+                        .HasColumnType("int");
 
-                    b.HasIndex("PermisoId");
+                    b.Property<string>("UrlId")
+                        .IsRequired()
+                        .HasColumnType("char(26)");
 
-                    b.ToTable("UsuarioPermisos");
+                    b.HasKey("Id");
+
+                    b.HasIndex("SolicitanteId");
+
+                    b.HasIndex("UrlId")
+                        .IsUnique();
+
+                    b.ToTable("Tickets");
                 });
 
             modelBuilder.Entity("HelpDeskWebIA.Entidades.Usuario", b =>
@@ -296,6 +319,39 @@ namespace HelpDeskWebIA.Datos.Migrations
                         .IsUnique();
 
                     b.ToTable("AspNetUsers", (string)null);
+                });
+
+            modelBuilder.Entity("HelpDeskWebIA.Entidades.UsuarioPermiso", b =>
+                {
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PermisoId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CreadoPorId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("EstaEliminado")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaEliminacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaModificacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ModificadoPorId")
+                        .HasColumnType("int");
+
+                    b.HasKey("UsuarioId", "PermisoId");
+
+                    b.HasIndex("PermisoId");
+
+                    b.ToTable("UsuarioPermisos");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey", b =>
@@ -437,6 +493,17 @@ namespace HelpDeskWebIA.Datos.Migrations
                     b.Navigation("Permiso");
 
                     b.Navigation("Rol");
+                });
+
+            modelBuilder.Entity("HelpDeskWebIA.Entidades.Ticket", b =>
+                {
+                    b.HasOne("HelpDeskWebIA.Entidades.Usuario", "Solicitante")
+                        .WithMany()
+                        .HasForeignKey("SolicitanteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Solicitante");
                 });
 
             modelBuilder.Entity("HelpDeskWebIA.Entidades.UsuarioPermiso", b =>

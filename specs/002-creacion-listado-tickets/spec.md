@@ -1,6 +1,6 @@
 # Spec 002: Creación, consulta y listado de tickets
 
-- Estado: planificado
+- Estado: terminado
 - Depende de: 001-base-login-roles
 
 ## 1. Objetivo
