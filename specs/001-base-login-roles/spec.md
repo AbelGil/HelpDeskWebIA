@@ -16,16 +16,16 @@ Establecer la base por capas de HelpDeskWebIA y permitir que los solicitantes se
 - Implementar la infraestructura de autorización por permisos exigida en `docs/rules.md`, con los permisos mínimos Inicio.Ver y Sesion.Cerrar otorgados a los tres roles.
 
 ### No incluye
-- Crear, modificar, desactivar ni restablecer las cuentas de agentes; se cubre en el spec 002.
+- Crear, modificar o desactivar cuentas de agentes; el alta mínima se cubre en el spec 003. El restablecimiento de contraseñas queda fuera del alcance vigente.
 - Recuperación autónoma de contraseñas.
-- Administración de permisos por usuarios o roles ni permisos específicos de tickets; se cubre en specs posteriores.
+- Administración de permisos por usuarios o roles ni permisos finos; quedan fuera del alcance vigente.
 - Creación, consulta o atención de tickets.
 - Envío de correos, IA dentro de la aplicación, reportes o integraciones externas.
 
 ## 3. Usuarios y roles
 - **Solicitante**: puede registrarse públicamente, iniciar y cerrar sesión, y acceder a la página inicial. Las funciones de tickets se detallan en specs posteriores.
-- **Agente**: rol creado por el sistema; las cuentas de agentes se crearán mediante el flujo administrativo del spec 002. Una cuenta habilitada puede iniciar y cerrar sesión y acceder a la página inicial.
-- **Administrador**: cuenta inicial creada desde configuración; puede iniciar y cerrar sesión y acceder a la página inicial. La gestión de cuentas de agentes se cubre en el spec 002.
+- **Agente**: rol creado por el sistema; las cuentas mínimas de agentes se crearán mediante el flujo administrativo del spec 003. Una cuenta habilitada puede iniciar y cerrar sesión y acceder a la página inicial.
+- **Administrador**: cuenta inicial creada desde configuración; puede iniciar y cerrar sesión y acceder a la página inicial. El alta mínima de agentes se cubre en el spec 003.
 - **Visitante**: puede acceder únicamente a las pantallas públicas de inicio de sesión, registro y error.
 
 ## 4. Requisitos funcionales

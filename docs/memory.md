@@ -6,21 +6,28 @@
 
 ## Estado actual
 - Último spec completado: 001-base-login-roles.
-- Última tarea completada: T-012 · Completar pruebas de cuentas y verificar la definición de hecho.
-- Siguiente trabajo pendiente: Spec 002 · Gestión de cuentas y permisos. No iniciar hasta que el usuario lo solicite.
+- Specs redactados: 002-creacion-listado-tickets y 003-atencion-tickets.
+- Siguiente paso: generar el plan del spec 002 con la skill `sdd-plan`; no implementar hasta que el usuario lo solicite.
 
 ## Specs
 | ID | Nombre | Estado | Tareas |
 |----|--------|--------|--------|
 | 001 | Base, login y roles | terminado | 12 (12 hechas, 0 pendientes) |
-| 002 | Gestión de cuentas y permisos | pendiente | — |
-| 003 | Creación y listado de tickets | pendiente | — |
-| 004 | Atención de tickets | pendiente | — |
-| 005 | Permisos finos y detalles | pendiente | — |
+| 002 | Creación, listado y detalle de tickets | borrador | — |
+| 003 | Atención de tickets y alta mínima de agentes | borrador | — |
+| 004 | Atención de tickets (alcance anterior) | descartado; ID reservado | — |
+| 005 | Permisos finos y detalles | descartado; ID reservado | — |
 
 ## Decisiones
 <!-- Respuestas del usuario a preguntas y elecciones de diseño. Una por entrada. -->
 <!-- - AAAA-MM-DD · [spec 001] Pregunta → Decisión. Motivo. -->
+- 2026-12-03 · [roadmap reducido] Se conserva 001; 002 cubre creación/listado/detalle y 003 cubre atención más alta mínima de agentes. Los IDs 004 y 005 se marcan descartados y reservados para no reutilizarlos.
+- 2026-12-03 · [specs 002-003] Alta mínima de agente → Administrador proporciona nombre (máximo 200), correo único confirmado sin correo de verificación y contraseña inicial suya bajo la política predeterminada de Identity; se descartan cambio obligatorio, restablecimiento y recuperación.
+- 2026-12-03 · [specs 002-003] Permisos → usar permisos generales `Tickets.Acceder` y `Agentes.Crear`, aplicando propiedad/asignación y rol en negocio, sin administración de permisos finos.
+- 2026-12-03 · [spec 003] Atención → tomar tickets solo si están sin asignar con asignación atómica; solo el agente asignado cambia estado y escribe comentarios; todos los comentarios son compartidos con el solicitante propietario y los agentes autorizados.
+- 2026-12-03 · [spec 003] Estados → permitir al agente asignado cambiar a cualquiera de los cuatro estados acordados, sin reglas de transición ni historial separado.
+- 2026-12-03 · [spec 002] Límites recomendados → asunto 150 caracteres, descripción 4000, comentarios 2000; listados de 10 por página ordenados del más nuevo al más antiguo.
+- 2026-12-03 · [specs 002-003] Decisiones de alcance → solicitante ve solo sus tickets; no hay edición/borrado posterior, comentarios de solicitante, comentarios privados, archivos adjuntos, correos, IA, reportes ni integraciones.
 - 2026-12-03 · [T-012] Pruebas de persistencia → mantener `docs/rules.md` sin cambios, completar las pruebas permitidas y documentar CA-2/CA-17/CA-20 como limitación pendiente por la matriz que impide referenciar Datos desde los proyectos de pruebas.
 - 2026-12-03 · [T-010] ViewModels y pruebas de acceso → agregar LoginViewModel, HomeViewModel y pruebas MVC de login/logout/Home, ya que el alcance exige validar esos flujos sin exponer entidades ni Identity a los controladores.
 - 2026-12-03 · [T-009] Ampliación del registro → agregar `RegisterAsync` a `IAccountService` y `AccountService`, con pruebas del adaptador, porque el controlador no debe acceder directamente a `UserManager`/`SignInManager`.
