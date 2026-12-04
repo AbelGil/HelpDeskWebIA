@@ -7,13 +7,14 @@
 ## Estado actual
 - Último spec completado: 001-base-login-roles.
 - Specs redactados: 002-creacion-listado-tickets y 003-atencion-tickets.
-- Siguiente paso: generar el plan del spec 002 con la skill `sdd-plan`; no implementar hasta que el usuario lo solicite.
+- Spec activo: 002-creacion-listado-tickets.
+- Siguiente tarea pendiente: T-001 · Definir la entidad y los estados de ticket. No iniciar hasta que el usuario lo solicite.
 
 ## Specs
 | ID | Nombre | Estado | Tareas |
 |----|--------|--------|--------|
 | 001 | Base, login y roles | terminado | 12 (12 hechas, 0 pendientes) |
-| 002 | Creación, listado y detalle de tickets | borrador | — |
+| 002 | Creación, listado y detalle de tickets | planificado | 9 (0 hechas, 9 pendientes) |
 | 003 | Atención de tickets y alta mínima de agentes | borrador | — |
 | 004 | Atención de tickets (alcance anterior) | descartado; ID reservado | — |
 | 005 | Permisos finos y detalles | descartado; ID reservado | — |
@@ -21,6 +22,10 @@
 ## Decisiones
 <!-- Respuestas del usuario a preguntas y elecciones de diseño. Una por entrada. -->
 <!-- - AAAA-MM-DD · [spec 001] Pregunta → Decisión. Motivo. -->
+- 2026-12-04 · [spec 002] Paginación → páginas fijas de 10, ordenar por FechaCreacion descendente y usar Id interno descendente solo como desempate estable; páginas inválidas se normalizan a la primera o última según el rango.
+- 2026-12-04 · [spec 002] Permiso de tickets → conservar la semántica actual de la semilla, que concede cada permiso del catálogo a los tres roles, y combinar `Tickets.Acceder` con `[Authorize(Roles = "Solicitante")]` en las acciones de este spec; Negocio también filtra por propietario. No introducir grants por rol ni administración fina.
+- 2026-12-04 · [spec 002] Pruebas de persistencia → respetar la matriz de referencias de `docs/rules.md`; generar/verificar el script idempotente y no añadir referencias de Datos a proyectos de pruebas.
+- 2026-12-04 · [spec 002] Plan → nueve tareas verticales, desde entidad y migración hasta capa MVC y revisión final, para cubrir RF-1 a RF-5 y CA-1 a CA-8 sin ampliar el stack.
 - 2026-12-03 · [roadmap reducido] Se conserva 001; 002 cubre creación/listado/detalle y 003 cubre atención más alta mínima de agentes. Los IDs 004 y 005 se marcan descartados y reservados para no reutilizarlos.
 - 2026-12-03 · [specs 002-003] Alta mínima de agente → Administrador proporciona nombre (máximo 200), correo único confirmado sin correo de verificación y contraseña inicial suya bajo la política predeterminada de Identity; se descartan cambio obligatorio, restablecimiento y recuperación.
 - 2026-12-03 · [specs 002-003] Permisos → usar permisos generales `Tickets.Acceder` y `Agentes.Crear`, aplicando propiedad/asignación y rol en negocio, sin administración de permisos finos.
