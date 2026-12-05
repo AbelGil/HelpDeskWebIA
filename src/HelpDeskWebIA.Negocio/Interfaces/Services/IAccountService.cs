@@ -8,6 +8,12 @@ public interface IAccountService
         string contrasena,
         CancellationToken cancellationToken = default);
 
+    Task<AccountRegistrationResult> CreateAgentAsync(
+        string nombreCompleto,
+        string correo,
+        string contrasena,
+        CancellationToken cancellationToken = default);
+
     Task<bool> SignInAsync(
         string correo,
         string contrasena,

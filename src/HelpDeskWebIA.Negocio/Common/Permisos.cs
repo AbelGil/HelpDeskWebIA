@@ -7,7 +7,8 @@ public static class Permisos
         {
             (Inicio.Ver, "Inicio", Inicio.DescripcionVer),
             (Sesion.Cerrar, "Sesion", Sesion.DescripcionCerrar),
-            (Tickets.Acceder, "Tickets", Tickets.DescripcionAcceder)
+            (Tickets.Acceder, "Tickets", Tickets.DescripcionAcceder),
+            (Agentes.Crear, "Agentes", Agentes.DescripcionCrear)
         });
 
     public static class Inicio
@@ -26,5 +27,11 @@ public static class Permisos
     {
         public const string Acceder = "Tickets.Acceder";
         public const string DescripcionAcceder = "Permite acceder a las funciones de tickets.";
+    }
+
+    public static class Agentes
+    {
+        public const string Crear = "Agentes.Crear";
+        public const string DescripcionCrear = "Permite crear cuentas de agente.";
     }
 }

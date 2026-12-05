@@ -4,24 +4,31 @@
     ViewData["Title"] = "Crear ticket";
 }
 
-<h1>Crear ticket</h1>
-
-<form asp-action="Create" method="post">
-    @Html.AntiForgeryToken()
-    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
-    <div class="mb-3">
-        <label asp-for="Asunto" class="form-label">Asunto</label>
-        <input asp-for="Asunto" class="form-control" maxlength="150" />
-        <span asp-validation-for="Asunto" class="text-danger"></span>
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-9">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h3 card-title mb-4">Crear ticket</h1>
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="All" class="text-danger mb-3" role="alert"></div>
+                    <div class="mb-3">
+                        <label asp-for="Asunto" class="form-label">Asunto</label>
+                        <input asp-for="Asunto" class="form-control" maxlength="150" />
+                        <span asp-validation-for="Asunto" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Descripcion" class="form-label">Descripción</label>
+                        <textarea asp-for="Descripcion" class="form-control" rows="6" maxlength="4000"></textarea>
+                        <span asp-validation-for="Descripcion" class="text-danger"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Crear ticket</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+                </form>
+            </div>
+        </div>
     </div>
-    <div class="mb-3">
-        <label asp-for="Descripcion" class="form-label">Descripción</label>
-        <textarea asp-for="Descripcion" class="form-control" rows="6" maxlength="4000"></textarea>
-        <span asp-validation-for="Descripcion" class="text-danger"></span>
-    </div>
-    <button type="submit" class="btn btn-primary">Crear ticket</button>
-    <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
-</form>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

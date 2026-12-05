@@ -2,19 +2,30 @@
 @model HelpDeskWebIA.Web.ViewModels.Tickets.TicketListadoViewModel
 
 @{
-    ViewData["Title"] = "Mis tickets";
+    bool esSolicitante = User.IsInRole("Solicitante");
+    ViewData["Title"] = esSolicitante ? "Mis tickets" : "Tickets";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1>Mis tickets</h1>
-    <a asp-action="Create" class="btn btn-primary">Crear ticket</a>
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+    <h1 class="mb-0">@(esSolicitante ? "Mis tickets" : "Tickets")</h1>
+    @if (esSolicitante)
+    {
+        <a asp-action="Create" class="btn btn-primary">Crear ticket</a>
+    }
 </div>
 
 @if (Model.Tickets.Count == 0)
 {
-    <div class="alert alert-info" role="status">
-        Todavía no has creado tickets. <a asp-action="Create" class="alert-link">Crea tu primer ticket</a>.
-    </div>
+    @if (esSolicitante)
+    {
+        <div class="alert alert-info" role="status">
+            Todavía no has creado tickets. <a asp-action="Create" class="alert-link">Crea tu primer ticket</a>.
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info" role="status">No hay tickets para mostrar.</div>
+    }
 }
 else
 {
@@ -36,16 +47,16 @@ else
                             @switch (ticket.Estado)
                             {
                                 case EstadoTicket.Abierto:
-                                    <span>Abierto</span>
+                                    <span class="badge text-bg-primary">Abierto</span>
                                     break;
                                 case EstadoTicket.EnProgreso:
-                                    <span>En progreso</span>
+                                    <span class="badge text-bg-info">En progreso</span>
                                     break;
                                 case EstadoTicket.Resuelto:
-                                    <span>Resuelto</span>
+                                    <span class="badge text-bg-success">Resuelto</span>
                                     break;
                                 case EstadoTicket.Cerrado:
-                                    <span>Cerrado</span>
+                                    <span class="badge text-bg-secondary">Cerrado</span>
                                     break;
                             }
                         </td>

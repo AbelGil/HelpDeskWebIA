@@ -77,6 +77,78 @@ public sealed class AccountServiceTests
     }
 
     [Fact]
+    public async Task CreateAgentAsync_AdminCreaCuentaConfirmadaConRolAgenteSinIniciarSesion()
+    {
+        (SignInManager<Usuario> signInManager, UserManager<Usuario> userManager) = CreateSignInManager();
+        IUsuarioActual usuarioActual = Substitute.For<IUsuarioActual>();
+        usuarioActual.TieneRol("Administrador").Returns(true);
+        Usuario? usuarioCreado = null;
+        userManager.CreateAsync(Arg.Any<Usuario>(), "Contrasena1!").Returns(llamada =>
+        {
+            usuarioCreado = llamada.Arg<Usuario>();
+            return Task.FromResult(IdentityResult.Success);
+        });
+        userManager.AddToRoleAsync(Arg.Any<Usuario>(), "Agente").Returns(Task.FromResult(IdentityResult.Success));
+        AccountService servicio = new(signInManager, Substitute.For<IContextoAuditoria>(), usuarioActual);
+
+        AccountRegistrationResult resultado = await servicio.CreateAgentAsync(
+            " Agente de prueba ",
+            " agente@example.com ",
+            "Contrasena1!",
+            TestContext.Current.CancellationToken);
+
+        Assert.True(resultado.EsExito);
+        Assert.NotNull(usuarioCreado);
+        Assert.Equal("Agente de prueba", usuarioCreado.NombreCompleto);
+        Assert.Equal("agente@example.com", usuarioCreado.Email);
+        Assert.True(usuarioCreado.EmailConfirmed);
+        Assert.NotEqual(default, usuarioCreado.UrlId);
+        await userManager.Received(1).AddToRoleAsync(usuarioCreado, "Agente");
+        await userManager.DidNotReceive().AddToRoleAsync(Arg.Any<Usuario>(), "Administrador");
+        await signInManager.DidNotReceive().SignInAsync(Arg.Any<Usuario>(), Arg.Any<bool>(), Arg.Any<string?>());
+    }
+
+    [Fact]
+    public async Task CreateAgentAsync_SinRolAdministradorNoCreaCuenta()
+    {
+        (SignInManager<Usuario> signInManager, UserManager<Usuario> userManager) = CreateSignInManager();
+        IUsuarioActual usuarioActual = Substitute.For<IUsuarioActual>();
+        AccountService servicio = new(signInManager, Substitute.For<IContextoAuditoria>(), usuarioActual);
+
+        AccountRegistrationResult resultado = await servicio.CreateAgentAsync(
+            "Agente de prueba",
+            "agente@example.com",
+            "Contrasena1!",
+            TestContext.Current.CancellationToken);
+
+        Assert.False(resultado.EsExito);
+        Assert.NotEmpty(resultado.Errores);
+        await userManager.DidNotReceive().CreateAsync(Arg.Any<Usuario>(), Arg.Any<string>());
+    }
+
+    [Fact]
+    public async Task CreateAgentAsync_SiIdentityRechazaElCorreoNoDejaCuentaParcial()
+    {
+        (SignInManager<Usuario> signInManager, UserManager<Usuario> userManager) = CreateSignInManager();
+        IUsuarioActual usuarioActual = Substitute.For<IUsuarioActual>();
+        usuarioActual.TieneRol("Administrador").Returns(true);
+        userManager.CreateAsync(Arg.Any<Usuario>(), "Contrasena1!")
+            .Returns(Task.FromResult(IdentityResult.Failed(new IdentityError { Code = "DuplicateEmail" })));
+        AccountService servicio = new(signInManager, Substitute.For<IContextoAuditoria>(), usuarioActual);
+
+        AccountRegistrationResult resultado = await servicio.CreateAgentAsync(
+            "Agente de prueba",
+            "agente@example.com",
+            "Contrasena1!",
+            TestContext.Current.CancellationToken);
+
+        Assert.False(resultado.EsExito);
+        Assert.Contains("El correo electrónico ya está registrado.", resultado.Errores);
+        await userManager.DidNotReceive().AddToRoleAsync(Arg.Any<Usuario>(), Arg.Any<string>());
+        await userManager.DidNotReceive().DeleteAsync(Arg.Any<Usuario>());
+    }
+
+    [Fact]
     public async Task RegisterAsync_CreaYActivaSolicitanteConRolYAutentica()
     {
         (SignInManager<Usuario> signInManager, UserManager<Usuario> userManager) = CreateSignInManager();
@@ -90,7 +162,10 @@ public sealed class AccountServiceTests
             signInManager,
             usuario => usuarioRegistrado = usuario,
             () => Assert.True(alcanceAuditoriaActivo));
-        AccountService servicio = new(signInManager, contextoAuditoria);
+        AccountService servicio = new(
+            signInManager,
+            contextoAuditoria,
+            Substitute.For<IUsuarioActual>());
 
         AccountRegistrationResult resultado = await RegisterValidAsync(servicio);
 
@@ -104,6 +179,7 @@ public sealed class AccountServiceTests
         await userManager.Received(1).AddToRoleAsync(usuarioRegistrado, "Solicitante");
         await signInManager.Received(1).SignInAsync(usuarioRegistrado, false, null);
         contextoAuditoria.Received(1).BeginRegistroPublico();
+        contextoAuditoria.DidNotReceive().BeginEscriturasDeArranque();
     }
 
     [Theory]
@@ -147,7 +223,10 @@ public sealed class AccountServiceTests
             Assert.True(alcanceAuditoriaActivo);
             return Task.FromResult(IdentityResult.Success);
         });
-        AccountService servicio = new(signInManager, contextoAuditoria);
+        AccountService servicio = new(
+            signInManager,
+            contextoAuditoria,
+            Substitute.For<IUsuarioActual>());
 
         AccountRegistrationResult resultado = await RegisterValidAsync(servicio);
 
@@ -261,7 +340,10 @@ public sealed class AccountServiceTests
 
     private static AccountService CreateService(SignInManager<Usuario> signInManager)
     {
-        return new AccountService(signInManager, Substitute.For<IContextoAuditoria>());
+        return new AccountService(
+            signInManager,
+            Substitute.For<IContextoAuditoria>(),
+            Substitute.For<IUsuarioActual>());
     }
 
     private static (SignInManager<Usuario> SignInManager, UserManager<Usuario> UserManager) CreateSignInManager()

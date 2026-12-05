@@ -32,6 +32,45 @@ public sealed class IdentityInitializerTests
     }
 
     [Fact]
+    public async Task ConfiguracionValida_EscriturasDeIdentityOcurrenDentroDelAlcanceDeArranqueSinUsuario()
+    {
+        IConfiguration configuracion = CrearConfiguracion("Admin Inicial", "admin@example.test", "Test-Pass123!");
+        bool alcanceActivo = false;
+        IContextoAuditoria auditoria = Substitute.For<IContextoAuditoria>();
+        IDisposable alcance = Substitute.For<IDisposable>();
+        alcance.When(disposicion => disposicion.Dispose()).Do(_ => alcanceActivo = false);
+        auditoria.BeginEscriturasDeArranque().Returns(_ =>
+        {
+            alcanceActivo = true;
+            return alcance;
+        });
+        (IdentityInitializer inicializador, UserManager<Usuario> usuarios, RoleManager<Rol> roles, _) =
+            CrearInicializador(configuracion, auditoria);
+        roles.CreateAsync(Arg.Any<Rol>()).Returns(_ =>
+        {
+            Assert.True(alcanceActivo);
+            return Task.FromResult(IdentityResult.Success);
+        });
+        usuarios.CreateAsync(Arg.Any<Usuario>(), Arg.Any<string>()).Returns(_ =>
+        {
+            Assert.True(alcanceActivo);
+            return Task.FromResult(IdentityResult.Success);
+        });
+        usuarios.AddToRoleAsync(Arg.Any<Usuario>(), "Administrador").Returns(_ =>
+        {
+            Assert.True(alcanceActivo);
+            return Task.FromResult(IdentityResult.Success);
+        });
+
+        await inicializador.InitializeAsync(TestContext.Current.CancellationToken);
+
+        Assert.False(alcanceActivo);
+        await roles.Received(3).CreateAsync(Arg.Any<Rol>());
+        await usuarios.Received(1).CreateAsync(Arg.Any<Usuario>(), Arg.Any<string>());
+        await usuarios.Received(1).AddToRoleAsync(Arg.Any<Usuario>(), "Administrador");
+    }
+
+    [Fact]
     public async Task AdministradorExistente_SinVariables_NoCreaOtraCuenta()
     {
         IConfiguration configuracion = CrearConfiguracion(null, null, null);
@@ -114,12 +153,17 @@ public sealed class IdentityInitializerTests
     }
 
     private static (IdentityInitializer, UserManager<Usuario>, RoleManager<Rol>, IContextoAuditoria) CrearInicializador(
-        IConfiguration configuracion)
+        IConfiguration configuracion,
+        IContextoAuditoria? auditoria = null)
     {
         UserManager<Usuario> usuarios = CrearUserManager();
         RoleManager<Rol> roles = CrearRoleManager();
-        IContextoAuditoria auditoria = Substitute.For<IContextoAuditoria>();
-        auditoria.BeginEscriturasDeArranque().Returns(Substitute.For<IDisposable>());
+        if (auditoria is null)
+        {
+            auditoria = Substitute.For<IContextoAuditoria>();
+            auditoria.BeginEscriturasDeArranque().Returns(Substitute.For<IDisposable>());
+        }
+
         roles.RoleExistsAsync(Arg.Any<string>()).Returns(Task.FromResult(false));
         roles.CreateAsync(Arg.Any<Rol>()).Returns(Task.FromResult(IdentityResult.Success));
         usuarios.GetUsersInRoleAsync(Arg.Any<string>()).Returns(Task.FromResult<IList<Usuario>>([]));

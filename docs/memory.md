@@ -5,22 +5,33 @@
 > Formato de fecha: AAAA-MM-DD.
 
 ## Estado actual
-- Último spec completado: 002-creacion-listado-tickets.
+- Último spec completado: 003-atencion-tickets.
 - Specs redactados: 002-creacion-listado-tickets y 003-atencion-tickets.
-- Spec activo: ninguno; esperar solicitud para iniciar 003-atencion-tickets.
-- Tarea en curso: ninguna. T-001 a T-009 del spec 002 completadas.
+- Spec activo: ninguno; spec 003-atencion-tickets terminado.
+- Última tarea completada: T-006 · Verificar los criterios y cerrar el spec. T-001 a T-009 del spec 002 y T-001 a T-006 del spec 003 completadas.
 
 ## Specs
 | ID | Nombre | Estado | Tareas |
 |----|--------|--------|--------|
 | 001 | Base, login y roles | terminado | 12 (12 hechas, 0 pendientes) |
 | 002 | Creación, listado y detalle de tickets | terminado | 9 (9 hechas, 0 pendientes) |
-| 003 | Atención de tickets y alta mínima de agentes | borrador | — |
+| 003 | Atención de tickets y alta mínima de agentes | terminado | 6 (6 hechas, 0 pendientes) |
 | 004 | Atención de tickets (alcance anterior) | descartado; ID reservado | — |
 | 005 | Permisos finos y detalles | descartado; ID reservado | — |
 
 ## Decisiones
 <!-- Respuestas del usuario a preguntas y elecciones de diseño. Una por entrada. -->
+- 2026-12-04 · [T-005] Interfaz por rol → Solicitante conserva “Mis tickets” y creación; Administrador/Agente usan el listado global, y solo Agente ve el formulario de cambio de estado; los enlaces administrativos se muestran solo a Administrador.
+- 2026-12-04 · [T-004] Cambio de estado → `ITicketRepository.UpdateEstadoAsync` busca el ticket por UrlId y guarda solo si existe; negocio exige rol Agente y estado del enum, sin asignación ni reglas de transición.
+- 2026-12-04 · [T-003] Consulta global → los métodos de repositorio globales comparten proyección/paginación con los filtrados por propietario; servicio permite Administrador/Agente para global y mantiene Solicitante por propiedad. `NoAutorizado` distingue al autenticado sin rol permitido.
+- 2026-12-04 · [T-002] Alta MVC de agentes → ambas acciones Create exigen `Agentes.Crear` y rol Administrador; éxito y validaciones usan PRG/errores en español y no devuelven la contraseña temporal al formulario.
+- 2026-12-04 · [T-001] Alta de agente → se reutiliza `AccountRegistrationResult`; el servicio comprueba el rol Administrador mediante `IUsuarioActual`, asigna únicamente Agente, no inicia sesión y no usa la exención de auditoría del registro público.
+- 2026-12-04 · [spec 003] Alcance actualizado → este alcance reemplaza la definición anterior de toma/asignación y comentarios: solo listado global/detalle para Administrador y Agente, cambio de estado por Agente y alta mínima de Agente por Administrador.
+- 2026-12-04 · [spec 003] Acceso a tickets → Administradores y Agentes pueden ver cualquier ticket; Solicitantes conservan la restricción de propiedad. Como no hay asignación, cualquier Agente puede cambiar el estado de cualquier ticket; Administrador y Solicitante no pueden hacerlo.
+- 2026-12-04 · [spec 003] Paginación y estados → reutilizar páginas de 10, orden fecha descendente con Id interno como desempate y normalización del spec 002; reutilizar `EstadoTicket.EnProgreso` con etiqueta “En progreso”. No se agrega esquema ni migración.
+- 2026-12-04 · [spec 003] Plan → seis tareas desde servicio seguro de alta y autorización hasta vistas y verificación; sin asignación, comentarios, cambio/restablecimiento de contraseña ni permisos finos.
+- 2026-12-04 · [UI Bootstrap] Bootstrap 5.3 → cargar CSS y JS bundle 5.3.3 desde jsDelivr con SRI; mejorar navbar, formularios y tickets con clases Bootstrap sin modificar lógica ni autorización. Mostrar badge de estado; prioridad se omite porque el modelo de ticket no tiene ese dato. Build Web correcto, 66 pruebas pasan y `dotnet format --verify-no-changes` pasa.
+- 2026-12-04 · [auditoría de arranque] Excepción sin usuario → limitarla al alcance explícito `BeginEscriturasDeArranque`; permitir `Usuario` Added/Modified porque Identity actualiza al usuario al asignar roles, mantener `Rol` solo Added y los estados de catálogo/asignaciones ya previstos. Fuera del alcance el interceptor sigue rechazando escrituras anónimas. No se modificó rules.md.
 - 2026-12-04 · [T-009] Verificación final → build completo correcto; 14 pruebas de Negocio.Tests y 51 de Web.Tests pasan; `dotnet format --verify-no-changes` y script idempotente de migración pasan. No se añadieron secretos. CA-2/CA-3 no tienen prueba integrada de persistencia porque `rules.md` prohíbe referenciar Datos desde pruebas; CA-7 se cubre con enum/modelo y revisión de texto en vistas, que compilan Razor.
 - 2026-12-04 · [T-008] Vistas de tickets → formularios y vistas Bootstrap en español para crear, listar y consultar; mensaje vacío, paginación, cuatro estados incluidos “En progreso” y navegación solo para solicitantes. Compilación Razor y formato pasan.
 - 2026-12-04 · [T-007] MVC de tickets → acciones Create/Index/Details y ViewModels implementados con permiso + rol Solicitante, antifalsificación, PRG, validación y detalle no encontrado para UrlId malformado/ajeno/inexistente. Nueve pruebas del controlador y las dos pruebas de autorización pasan; build de Web.Tests y formato correctos.
@@ -128,6 +139,12 @@
 - 2026-10-31 · [rules] Estilo de C# → nullable activado, advertencias como errores, namespaces de archivo, constructores primarios, clases sealed, métodos de máximo 30 líneas y 4 parámetros, llaves siempre (rules.md §5.4).
 
 ## Aprendizajes
+- 2026-12-04 · [T-006] Verificación de spec 003 → `dotnet build` y `dotnet format --verify-no-changes` pasan; la suite completa termina con 25 pruebas de Negocio.Tests y 63 de Web.Tests aprobadas. Las pruebas de servicio/controlador cubren acceso y cambio de estado; no se añadieron pruebas integradas de consultas EF por la matriz de referencias de `rules.md`. No se generó migración porque el spec no alteró el esquema.
+- 2026-12-04 · [T-005] Las alertas TempData se muestran desde el layout compartido para cubrir mensajes de alta y cambio de estado después de Post/Redirect/Get.
+- 2026-12-04 · [T-004] El formulario convierte valores desconocidos del enum en error de ModelState; el servicio también valida `Enum.IsDefined` para evitar que llamadas fuera de MVC acepten estados inválidos.
+- 2026-12-04 · [T-003] Las consultas EF de listado global y detalle deben conservar `AsNoTracking`, el filtro global de borrado lógico y proyección DTO sin Id interno; el alcance no requiere cambios de esquema.
+- 2026-12-04 · [T-001] El alta de Agente comparte el flujo Identity de creación/asignación con el registro, pero solo el registro público requiere la exención de auditoría y autenticación automática; el alta administrativa se registra con el actor autenticado.
+- 2026-12-04 · [auditoría de arranque] Identity `AddToRoleAsync` puede modificar el registro de `Usuario` después de crearlo; el scope de arranque debe permitir ese estado Modified para completar la provisión. La matriz de rules.md impide pruebas que referencien Datos: se prueba que IdentityInitializer mantiene el scope mientras ejecuta las escrituras y lo libera al terminar; la política concreta del interceptor no puede probarse directamente sin cambiar esa matriz.
 <!-- Cosas descubiertas al implementar que conviene recordar: errores, trucos, limitaciones. -->
 <!-- - AAAA-MM-DD · [T-003] Descripción breve. -->
 - 2026-12-03 · [T-012] La suite termina con 44 pruebas aprobadas, build sin errores y `dotnet format --verify-no-changes` correcto. Se añadió cobertura de provisión idempotente del administrador; CA-2/CA-17/CA-20 quedan como verificaciones automatizadas de persistencia pendientes por la matriz permitida.

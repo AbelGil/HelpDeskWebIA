@@ -9,6 +9,9 @@ public sealed class UsuarioActual(IHttpContextAccessor httpContextAccessor) : IU
     public bool EstaAutenticado =>
         httpContextAccessor.HttpContext?.User.Identity?.IsAuthenticated == true;
 
+    public bool TieneRol(string nombreRol) =>
+        httpContextAccessor.HttpContext?.User.IsInRole(nombreRol) == true;
+
     public int? UsuarioId
     {
         get

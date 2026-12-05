@@ -5,31 +5,69 @@
     ViewData["Title"] = "Detalle del ticket";
 }
 
-<h1>Detalle del ticket</h1>
-<dl class="row">
-    <dt class="col-sm-3">Asunto</dt>
-    <dd class="col-sm-9">@Model.Asunto</dd>
-    <dt class="col-sm-3">Descripción</dt>
-    <dd class="col-sm-9 text-break">@Model.Descripcion</dd>
-    <dt class="col-sm-3">Estado</dt>
-    <dd class="col-sm-9">
-        @switch (Model.Estado)
+<div class="card shadow-sm">
+    <div class="card-header bg-white py-3">
+        <h1 class="h3 mb-0">Detalle del ticket</h1>
+    </div>
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Asunto</dt>
+            <dd class="col-sm-9">@Model.Asunto</dd>
+            <dt class="col-sm-3">Descripción</dt>
+            <dd class="col-sm-9 text-break">@Model.Descripcion</dd>
+            <dt class="col-sm-3">Estado</dt>
+            <dd class="col-sm-9">
+                @switch (Model.Estado)
+                {
+                    case EstadoTicket.Abierto:
+                        <span class="badge text-bg-primary">Abierto</span>
+                        break;
+                    case EstadoTicket.EnProgreso:
+                        <span class="badge text-bg-info">En progreso</span>
+                        break;
+                    case EstadoTicket.Resuelto:
+                        <span class="badge text-bg-success">Resuelto</span>
+                        break;
+                    case EstadoTicket.Cerrado:
+                        <span class="badge text-bg-secondary">Cerrado</span>
+                        break;
+                }
+            </dd>
+            <dt class="col-sm-3">Fecha de creación</dt>
+            <dd class="col-sm-9">@Model.FechaCreacion.ToString("g")</dd>
+        </dl>
+        @if (User.IsInRole("Agente"))
         {
-            case EstadoTicket.Abierto:
-                <span>Abierto</span>
-                break;
-            case EstadoTicket.EnProgreso:
-                <span>En progreso</span>
-                break;
-            case EstadoTicket.Resuelto:
-                <span>Resuelto</span>
-                break;
-            case EstadoTicket.Cerrado:
-                <span>Cerrado</span>
-                break;
+            <hr />
+            <form asp-action="ChangeStatus" method="post" class="row g-3 align-items-end">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="UrlId" value="@Model.UrlId" />
+                <div class="col-md-6">
+                    <label for="Estado" class="form-label">Cambiar estado</label>
+                    <select id="Estado" name="Estado" class="form-select">
+                        @foreach (EstadoTicket estado in Enum.GetValues<EstadoTicket>())
+                        {
+                            string etiqueta = estado switch
+                            {
+                                EstadoTicket.Abierto => "Abierto",
+                                EstadoTicket.EnProgreso => "En progreso",
+                                EstadoTicket.Resuelto => "Resuelto",
+                                EstadoTicket.Cerrado => "Cerrado",
+                                _ => string.Empty
+                            };
+                            <option value="@((int)estado)" selected="@(estado == Model.Estado)">@etiqueta</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-auto">
+                    <button type="submit" class="btn btn-primary">Guardar estado</button>
+                </div>
+            </form>
         }
-    </dd>
-    <dt class="col-sm-3">Fecha de creación</dt>
-    <dd class="col-sm-9">@Model.FechaCreacion.ToString("g")</dd>
-</dl>
-<a asp-action="Index" class="btn btn-outline-secondary">Volver a mis tickets</a>
+    </div>
+    <div class="card-footer bg-white">
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            @(User.IsInRole("Solicitante") ? "Volver a mis tickets" : "Volver al listado de tickets")
+        </a>
+    </div>
+</div>

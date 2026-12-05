@@ -6,9 +6,13 @@ namespace HelpDeskWebIA.Web.Security;
 
 public sealed class AccountService(
     SignInManager<Usuario> signInManager,
-    IContextoAuditoria contextoAuditoria) : IAccountService
+    IContextoAuditoria contextoAuditoria,
+    IUsuarioActual usuarioActual) : IAccountService
 {
     private const string RolSolicitante = "Solicitante";
+    private const string RolAdministrador = "Administrador";
+    private const string RolAgente = "Agente";
+    private const int MaximoNombreCompleto = 200;
 
     public async Task<AccountRegistrationResult> RegisterAsync(
         string nombreCompleto,
@@ -27,10 +31,16 @@ public sealed class AccountService(
             NombreCompleto = nombreCompleto.Trim()
         };
 
-        AccountRegistrationResult resultado = await CreateUserAndAssignRoleAsync(
-            usuario,
-            contrasena,
-            cancellationToken);
+        AccountRegistrationResult resultado;
+        using (contextoAuditoria.BeginRegistroPublico())
+        {
+            resultado = await CreateUserAndAssignRoleAsync(
+                usuario,
+                contrasena,
+                RolSolicitante,
+                cancellationToken);
+        }
+
         if (!resultado.EsExito)
         {
             return resultado;
@@ -50,6 +60,27 @@ public sealed class AccountService(
         }
 
         return resultado;
+    }
+
+    public async Task<AccountRegistrationResult> CreateAgentAsync(
+        string nombreCompleto,
+        string correo,
+        string contrasena,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!usuarioActual.TieneRol(RolAdministrador))
+        {
+            return new AccountRegistrationResult(false, ["No tienes permiso para crear cuentas de agente."]);
+        }
+
+        if (string.IsNullOrWhiteSpace(nombreCompleto) || nombreCompleto.Trim().Length > MaximoNombreCompleto)
+        {
+            return new AccountRegistrationResult(false, ["El nombre es obligatorio y no puede superar los 200 caracteres."]);
+        }
+
+        Usuario usuario = CreateUsuario(nombreCompleto, correo);
+        return await CreateUserAndAssignRoleAsync(usuario, contrasena, RolAgente, cancellationToken);
     }
 
     public async Task<bool> SignInAsync(
@@ -93,30 +124,41 @@ public sealed class AccountService(
     private async Task<AccountRegistrationResult> CreateUserAndAssignRoleAsync(
         Usuario usuario,
         string contrasena,
+        string rol,
         CancellationToken cancellationToken)
     {
-        using (contextoAuditoria.BeginRegistroPublico())
+        cancellationToken.ThrowIfCancellationRequested();
+        IdentityResult resultadoCrear = await signInManager.UserManager.CreateAsync(usuario, contrasena);
+        if (!resultadoCrear.Succeeded)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            IdentityResult resultadoCrear = await signInManager.UserManager.CreateAsync(usuario, contrasena);
-            if (!resultadoCrear.Succeeded)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                return CrearResultadoFallido(resultadoCrear);
-            }
+            return CrearResultadoFallido(resultadoCrear);
+        }
 
-            await ThrowIfCancelledAndDeleteUserAsync(usuario, cancellationToken);
-            cancellationToken.ThrowIfCancellationRequested();
-            IdentityResult resultadoRol = await signInManager.UserManager.AddToRoleAsync(usuario, RolSolicitante);
-            await ThrowIfCancelledAndDeleteUserAsync(usuario, cancellationToken);
-            if (!resultadoRol.Succeeded)
-            {
-                await DeleteUserAsync(usuario);
-                return CrearResultadoFallido(resultadoRol);
-            }
+        await ThrowIfCancelledAndDeleteUserAsync(usuario, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        IdentityResult resultadoRol = await signInManager.UserManager.AddToRoleAsync(usuario, rol);
+        await ThrowIfCancelledAndDeleteUserAsync(usuario, cancellationToken);
+        if (!resultadoRol.Succeeded)
+        {
+            await DeleteUserAsync(usuario);
+            return CrearResultadoFallido(resultadoRol);
         }
 
         return new AccountRegistrationResult(true, Array.Empty<string>());
+    }
+
+    private static Usuario CreateUsuario(string nombreCompleto, string correo)
+    {
+        string correoNormalizado = correo.Trim();
+        return new Usuario
+        {
+            UrlId = Ulid.NewUlid(),
+            UserName = correoNormalizado,
+            Email = correoNormalizado,
+            EmailConfirmed = true,
+            NombreCompleto = nombreCompleto.Trim()
+        };
     }
 
     private async Task ThrowIfCancelledAndDeleteUserAsync(Usuario usuario, CancellationToken cancellationToken)

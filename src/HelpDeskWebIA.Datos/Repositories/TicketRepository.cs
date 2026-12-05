@@ -1,5 +1,6 @@
 using HelpDeskWebIA.Datos.Context;
 using HelpDeskWebIA.Entidades;
+using HelpDeskWebIA.Entidades.Enums;
 using HelpDeskWebIA.Negocio.Common;
 using HelpDeskWebIA.Negocio.Interfaces.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -14,7 +15,7 @@ public sealed class TicketRepository(HelpDeskWebIADbContext contexto) : ITicketR
         await contexto.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<PaginaTickets> GetPaginaAsync(
+    public Task<PaginaTickets> GetPaginaAsync(
         int solicitanteId,
         int numeroPagina,
         int tamanoPagina,
@@ -23,7 +24,76 @@ public sealed class TicketRepository(HelpDeskWebIADbContext contexto) : ITicketR
         IQueryable<Ticket> consulta = contexto.Tickets
             .AsNoTracking()
             .Where(ticket => ticket.SolicitanteId == solicitanteId);
+        return GetPaginaAsync(consulta, numeroPagina, tamanoPagina, cancellationToken);
+    }
 
+    public Task<PaginaTickets> GetPaginaGlobalAsync(
+        int numeroPagina,
+        int tamanoPagina,
+        CancellationToken cancellationToken = default)
+    {
+        return GetPaginaAsync(contexto.Tickets.AsNoTracking(), numeroPagina, tamanoPagina, cancellationToken);
+    }
+
+    public Task<TicketDetalle?> GetDetalleAsync(
+        Ulid urlId,
+        int solicitanteId,
+        CancellationToken cancellationToken = default)
+    {
+        IQueryable<Ticket> consulta = contexto.Tickets
+            .AsNoTracking()
+            .Where(ticket => ticket.UrlId == urlId && ticket.SolicitanteId == solicitanteId);
+        return GetDetalleAsync(consulta, cancellationToken);
+    }
+
+    public Task<TicketDetalle?> GetDetalleGlobalAsync(
+        Ulid urlId,
+        CancellationToken cancellationToken = default)
+    {
+        IQueryable<Ticket> consulta = contexto.Tickets
+            .AsNoTracking()
+            .Where(ticket => ticket.UrlId == urlId);
+        return GetDetalleAsync(consulta, cancellationToken);
+    }
+
+    private static async Task<TicketDetalle?> GetDetalleAsync(
+        IQueryable<Ticket> consulta,
+        CancellationToken cancellationToken)
+    {
+        return await consulta
+            .Select(ticket => new TicketDetalle(
+                ticket.UrlId,
+                ticket.Asunto,
+                ticket.Descripcion,
+                ticket.Estado,
+                ticket.FechaCreacion))
+            .SingleOrDefaultAsync(cancellationToken);
+    }
+
+    public async Task<bool> UpdateEstadoAsync(
+        Ulid urlId,
+        EstadoTicket estado,
+        CancellationToken cancellationToken = default)
+    {
+        Ticket? ticket = await contexto.Tickets.SingleOrDefaultAsync(
+            registro => registro.UrlId == urlId,
+            cancellationToken);
+        if (ticket is null)
+        {
+            return false;
+        }
+
+        ticket.Estado = estado;
+        await contexto.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
+    private static async Task<PaginaTickets> GetPaginaAsync(
+        IQueryable<Ticket> consulta,
+        int numeroPagina,
+        int tamanoPagina,
+        CancellationToken cancellationToken)
+    {
         int totalRegistros = await consulta.CountAsync(cancellationToken);
         IReadOnlyList<TicketListadoItem> tickets = await consulta
             .OrderByDescending(ticket => ticket.FechaCreacion)
@@ -38,22 +108,5 @@ public sealed class TicketRepository(HelpDeskWebIADbContext contexto) : ITicketR
             .ToListAsync(cancellationToken);
 
         return new PaginaTickets(numeroPagina, tamanoPagina, totalRegistros, tickets);
-    }
-
-    public async Task<TicketDetalle?> GetDetalleAsync(
-        Ulid urlId,
-        int solicitanteId,
-        CancellationToken cancellationToken = default)
-    {
-        return await contexto.Tickets
-            .AsNoTracking()
-            .Where(ticket => ticket.UrlId == urlId && ticket.SolicitanteId == solicitanteId)
-            .Select(ticket => new TicketDetalle(
-                ticket.UrlId,
-                ticket.Asunto,
-                ticket.Descripcion,
-                ticket.Estado,
-                ticket.FechaCreacion))
-            .SingleOrDefaultAsync(cancellationToken);
     }
 }

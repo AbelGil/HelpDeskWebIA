@@ -28,12 +28,20 @@ public sealed class ContextoAuditoria : IContextoAuditoria
 
     private static bool PermiteEscrituraDeArranque(Type tipoEntidad, EntityState estado)
     {
-        return (tipoEntidad == typeof(Usuario) || tipoEntidad == typeof(Rol))
-            ? estado == EntityState.Added
-            : (tipoEntidad == typeof(Permiso)
+        if (tipoEntidad == typeof(Usuario))
+        {
+            return estado is EntityState.Added or EntityState.Modified;
+        }
+
+        if (tipoEntidad == typeof(Rol))
+        {
+            return estado == EntityState.Added;
+        }
+
+        return (tipoEntidad == typeof(Permiso)
                 || tipoEntidad == typeof(RolPermiso)
                 || tipoEntidad == typeof(UsuarioPermiso))
-                && estado is EntityState.Added or EntityState.Modified;
+            && estado is EntityState.Added or EntityState.Modified;
     }
 
     public IDisposable BeginRegistroPublico()

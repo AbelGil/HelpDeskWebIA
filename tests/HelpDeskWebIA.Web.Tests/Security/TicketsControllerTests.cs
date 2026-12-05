@@ -6,7 +6,9 @@ using HelpDeskWebIA.Web.Controllers;
 using HelpDeskWebIA.Web.Security;
 using HelpDeskWebIA.Web.ViewModels.Tickets;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using NSubstitute;
 
 namespace HelpDeskWebIA.Web.Tests.Security;
@@ -109,6 +111,62 @@ public sealed class TicketsControllerTests
     }
 
     [Fact]
+    public async Task ChangeStatus_PostExitosoRedirigeAlDetalle()
+    {
+        ITicketService ticketService = Substitute.For<ITicketService>();
+        ticketService.ChangeStatusAsync(Arg.Any<Ulid>(), EstadoTicket.Resuelto, Arg.Any<CancellationToken>())
+            .Returns(Result.Exito("Estado actualizado."));
+        TicketsController controller = CreateController(ticketService);
+        Ulid urlId = Ulid.NewUlid();
+        CambiarEstadoTicketViewModel modelo = new() { UrlId = urlId.ToString(), Estado = EstadoTicket.Resuelto };
+
+        IActionResult resultado = await controller.ChangeStatus(modelo, TestContext.Current.CancellationToken);
+
+        RedirectToActionResult redireccion = Assert.IsType<RedirectToActionResult>(resultado);
+        Assert.Equal(nameof(TicketsController.Details), redireccion.ActionName);
+        Assert.Equal(urlId.ToString(), redireccion.RouteValues!["urlId"]);
+        await ticketService.Received(1).ChangeStatusAsync(urlId, EstadoTicket.Resuelto, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task ChangeStatus_PostEstadoInvalidoNoInvocaServicio()
+    {
+        ITicketService ticketService = Substitute.For<ITicketService>();
+        TicketsController controller = CreateController(ticketService);
+        CambiarEstadoTicketViewModel modelo = new()
+        {
+            UrlId = Ulid.NewUlid().ToString(),
+            Estado = (EstadoTicket)99
+        };
+        controller.ModelState.AddModelError(nameof(modelo.Estado), "Estado inválido.");
+
+        IActionResult resultado = await controller.ChangeStatus(modelo, TestContext.Current.CancellationToken);
+
+        RedirectToActionResult redireccion = Assert.IsType<RedirectToActionResult>(resultado);
+        Assert.Equal(nameof(TicketsController.Details), redireccion.ActionName);
+        await ticketService.DidNotReceive()
+            .ChangeStatusAsync(Arg.Any<Ulid>(), Arg.Any<EstadoTicket>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task ChangeStatus_PostTicketInexistenteDevuelveNoEncontrado()
+    {
+        ITicketService ticketService = Substitute.For<ITicketService>();
+        ticketService.ChangeStatusAsync(Arg.Any<Ulid>(), Arg.Any<EstadoTicket>(), Arg.Any<CancellationToken>())
+            .Returns(Result.Fallo(CodigosError.NoEncontrado, "No se encontró el ticket solicitado."));
+        TicketsController controller = CreateController(ticketService);
+        CambiarEstadoTicketViewModel modelo = new()
+        {
+            UrlId = Ulid.NewUlid().ToString(),
+            Estado = EstadoTicket.Cerrado
+        };
+
+        IActionResult resultado = await controller.ChangeStatus(modelo, TestContext.Current.CancellationToken);
+
+        Assert.IsType<NotFoundResult>(resultado);
+    }
+
+    [Fact]
     public async Task Details_UrlIdMalformadoDevuelveNoEncontradoSinInvocarServicio()
     {
         ITicketService ticketService = Substitute.For<ITicketService>();
@@ -154,6 +212,15 @@ public sealed class TicketsControllerTests
         Assert.Null(typeof(TicketDetalleViewModel).GetProperty("Id"));
     }
 
+    private static TicketsController CreateController(ITicketService ticketService)
+    {
+        TicketsController controller = new(ticketService)
+        {
+            TempData = new TempDataDictionary(new DefaultHttpContext(), Substitute.For<ITempDataProvider>())
+        };
+        return controller;
+    }
+
     [Fact]
     public void Acciones_ExigenPermisoYRolSolicitanteYPostAntifalsificacion()
     {
@@ -162,21 +229,27 @@ public sealed class TicketsControllerTests
             typeof(TicketsController).GetMethod(nameof(TicketsController.Create), Type.EmptyTypes)!,
             typeof(TicketsController).GetMethod(nameof(TicketsController.Create), [typeof(CrearTicketViewModel), typeof(CancellationToken)])!,
             typeof(TicketsController).GetMethod(nameof(TicketsController.Index))!,
-            typeof(TicketsController).GetMethod(nameof(TicketsController.Details))!
+            typeof(TicketsController).GetMethod(nameof(TicketsController.Details))!,
+            typeof(TicketsController).GetMethod(nameof(TicketsController.ChangeStatus))!
         ];
+        string[] rolesEsperados = ["Solicitante", "Solicitante", "Solicitante,Agente,Administrador", "Solicitante,Agente,Administrador", "Agente"];
 
-        foreach (MethodInfo accion in acciones)
+        for (int indice = 0; indice < acciones.Length; indice++)
         {
+            MethodInfo accion = acciones[indice];
             TienePermisoAttribute? permiso = accion.GetCustomAttribute<TienePermisoAttribute>();
             AuthorizeAttribute autorizacion = accion.GetCustomAttributes<AuthorizeAttribute>()
                 .Single(atributo => atributo.Roles is not null);
             Assert.NotNull(permiso);
             Assert.Equal($"{TienePermisoAttribute.PrefijoPolitica}{Permisos.Tickets.Acceder}", permiso.Policy);
-            Assert.Equal("Solicitante", autorizacion.Roles);
+            Assert.Equal(rolesEsperados[indice], autorizacion.Roles);
         }
 
         MethodInfo crearPost = acciones[1];
+        MethodInfo cambiarEstadoPost = acciones[4];
         Assert.NotNull(crearPost.GetCustomAttribute<HttpPostAttribute>());
         Assert.NotNull(crearPost.GetCustomAttribute<ValidateAntiForgeryTokenAttribute>());
+        Assert.NotNull(cambiarEstadoPost.GetCustomAttribute<HttpPostAttribute>());
+        Assert.NotNull(cambiarEstadoPost.GetCustomAttribute<ValidateAntiForgeryTokenAttribute>());
     }
 }

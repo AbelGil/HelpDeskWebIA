@@ -94,6 +94,41 @@ public sealed class TicketServiceTests
         await repositorio.DidNotReceiveWithAnyArgs().AddAsync(default!, TestContext.Current.CancellationToken);
     }
 
+    [Theory]
+    [InlineData("Agente")]
+    [InlineData("Administrador")]
+    public async Task GetPaginaAsync_RolesDeSoporteConsultanPaginaGlobal(string rol)
+    {
+        (TicketService servicio, ITicketRepository repositorio, IUsuarioActual usuarioActual) = CrearServicio();
+        usuarioActual.TieneRol("Solicitante").Returns(false);
+        usuarioActual.TieneRol(rol).Returns(true);
+        PaginaTickets pagina = new(1, 10, 1, []);
+        repositorio.GetPaginaGlobalAsync(1, 10, Arg.Any<CancellationToken>()).Returns(Task.FromResult(pagina));
+
+        Result<PaginaTickets> resultado = await servicio.GetPaginaAsync(1, TestContext.Current.CancellationToken);
+
+        Assert.True(resultado.EsExito);
+        Assert.Equal(pagina, resultado.Valor);
+        await repositorio.Received(1).GetPaginaGlobalAsync(1, 10, Arg.Any<CancellationToken>());
+        await repositorio.DidNotReceive()
+            .GetPaginaAsync(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task GetPaginaAsync_SinRolPermitidoRechazaLaConsulta()
+    {
+        (TicketService servicio, ITicketRepository repositorio, IUsuarioActual usuarioActual) = CrearServicio();
+        usuarioActual.TieneRol("Solicitante").Returns(false);
+
+        Result<PaginaTickets> resultado = await servicio.GetPaginaAsync(1, TestContext.Current.CancellationToken);
+
+        Assert.Equal(CodigosError.NoAutorizado, resultado.Error);
+        await repositorio.DidNotReceive().GetPaginaGlobalAsync(
+            Arg.Any<int>(), Arg.Any<int>(), Arg.Any<CancellationToken>());
+        await repositorio.DidNotReceive()
+            .GetPaginaAsync(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<CancellationToken>());
+    }
+
     [Fact]
     public async Task GetPaginaAsync_NormalizaNumeroMenorAUnoYUsaPaginaFijaDeDiez()
     {
@@ -150,6 +185,94 @@ public sealed class TicketServiceTests
         await repositorio.Received(1).GetPaginaAsync(24, 1, 10, Arg.Any<CancellationToken>());
     }
 
+    [Theory]
+    [InlineData(EstadoTicket.Abierto)]
+    [InlineData(EstadoTicket.EnProgreso)]
+    [InlineData(EstadoTicket.Resuelto)]
+    [InlineData(EstadoTicket.Cerrado)]
+    public async Task ChangeStatusAsync_AgenteActualizaCualquierEstadoValido(EstadoTicket estado)
+    {
+        (TicketService servicio, ITicketRepository repositorio, IUsuarioActual usuarioActual) = CrearServicio();
+        usuarioActual.TieneRol("Solicitante").Returns(false);
+        usuarioActual.TieneRol("Agente").Returns(true);
+        Ulid urlId = Ulid.NewUlid();
+        repositorio.UpdateEstadoAsync(urlId, estado, Arg.Any<CancellationToken>()).Returns(Task.FromResult(true));
+
+        Result resultado = await servicio.ChangeStatusAsync(urlId, estado, TestContext.Current.CancellationToken);
+
+        Assert.True(resultado.EsExito);
+        await repositorio.Received(1).UpdateEstadoAsync(urlId, estado, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task ChangeStatusAsync_SolicitanteNoPuedeModificarEstado()
+    {
+        (TicketService servicio, ITicketRepository repositorio, IUsuarioActual usuarioActual) = CrearServicio();
+        usuarioActual.TieneRol("Agente").Returns(false);
+
+        Result resultado = await servicio.ChangeStatusAsync(
+            Ulid.NewUlid(),
+            EstadoTicket.Cerrado,
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(CodigosError.NoAutorizado, resultado.Error);
+        await repositorio.DidNotReceive().UpdateEstadoAsync(
+            Arg.Any<Ulid>(), Arg.Any<EstadoTicket>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task ChangeStatusAsync_EstadoFueraDelEnumNoPersiste()
+    {
+        (TicketService servicio, ITicketRepository repositorio, IUsuarioActual usuarioActual) = CrearServicio();
+        usuarioActual.TieneRol("Agente").Returns(true);
+
+        Result resultado = await servicio.ChangeStatusAsync(
+            Ulid.NewUlid(),
+            (EstadoTicket)99,
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(CodigosError.DatosInvalidos, resultado.Error);
+        await repositorio.DidNotReceive().UpdateEstadoAsync(
+            Arg.Any<Ulid>(), Arg.Any<EstadoTicket>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task ChangeStatusAsync_TicketInexistenteDevuelveNoEncontrado()
+    {
+        (TicketService servicio, ITicketRepository repositorio, IUsuarioActual usuarioActual) = CrearServicio();
+        usuarioActual.TieneRol("Agente").Returns(true);
+        Ulid urlId = Ulid.NewUlid();
+        repositorio.UpdateEstadoAsync(urlId, EstadoTicket.Cerrado, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(false));
+
+        Result resultado = await servicio.ChangeStatusAsync(
+            urlId,
+            EstadoTicket.Cerrado,
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(CodigosError.NoEncontrado, resultado.Error);
+    }
+
+    [Fact]
+    public async Task GetDetalleAsync_AgenteConsultaDetalleGlobal()
+    {
+        (TicketService servicio, ITicketRepository repositorio, IUsuarioActual usuarioActual) = CrearServicio();
+        usuarioActual.TieneRol("Solicitante").Returns(false);
+        usuarioActual.TieneRol("Agente").Returns(true);
+        Ulid urlId = Ulid.NewUlid();
+        TicketDetalle detalle = new(urlId, "Asunto", "Descripción", EstadoTicket.Abierto, DateTime.UnixEpoch);
+        repositorio.GetDetalleGlobalAsync(urlId, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<TicketDetalle?>(detalle));
+
+        Result<TicketDetalle> resultado = await servicio.GetDetalleAsync(urlId, TestContext.Current.CancellationToken);
+
+        Assert.True(resultado.EsExito);
+        Assert.Equal(detalle, resultado.Valor);
+        await repositorio.Received(1).GetDetalleGlobalAsync(urlId, Arg.Any<CancellationToken>());
+        await repositorio.DidNotReceive().GetDetalleAsync(
+            Arg.Any<Ulid>(), Arg.Any<int>(), Arg.Any<CancellationToken>());
+    }
+
     [Fact]
     public async Task GetDetalleAsync_ResultadoNoEncontradoNoRevelaPropiedad()
     {
@@ -193,6 +316,7 @@ public sealed class TicketServiceTests
         IUsuarioActual usuarioActual = Substitute.For<IUsuarioActual>();
         usuarioActual.EstaAutenticado.Returns(autenticado);
         usuarioActual.UsuarioId.Returns(solicitanteId);
+        usuarioActual.TieneRol("Solicitante").Returns(true);
         ILogger<TicketService> logger = Substitute.For<ILogger<TicketService>>();
         return (new TicketService(repositorio, usuarioActual, logger), repositorio, usuarioActual);
     }
